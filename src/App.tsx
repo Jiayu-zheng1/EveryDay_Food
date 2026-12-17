@@ -76,7 +76,6 @@ export default function App() {
   const [sortKey, setSortKey] = useState<SortKey>('default')
   const [visibleCount, setVisibleCount] = useState(24) // 首屏渲染数量，滚动到底步进 +24
   const sentinelRef = useRef<HTMLDivElement | null>(null) // 网格末尾哨兵：进入视口时加载更多
-  const cursorLightRef = useRef<HTMLDivElement | null>(null) // 全屏鼠标跟随光源层
   // 模块化视图：home 首页 / library 菜谱库 / newyear 年夜饭 / table 我的餐桌
   // 与 URL hash 同步（#home/#library/#newyear/#table，U11 手写路由）：
   // 初始读 hash 定模块 → 刷新保持；导航写 hash → 链接可分享；监听 hashchange → 前进/后退同步
@@ -112,18 +111,6 @@ export default function App() {
     const onHashChange = () => setActiveModule(moduleFromHash(window.location.hash))
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
-  }, [])
-
-  // 全局鼠标跟随光源：把鼠标坐标写入 --mx/--my（相对 viewport 的 px），驱动 .cursor-light
-  useEffect(() => {
-    const el = cursorLightRef.current
-    if (!el) return
-    const onMove = (e: MouseEvent) => {
-      el.style.setProperty('--mx', `${e.clientX}px`)
-      el.style.setProperty('--my', `${e.clientY}px`)
-    }
-    document.addEventListener('mousemove', onMove, { passive: true })
-    return () => document.removeEventListener('mousemove', onMove)
   }, [])
 
   // 今日搭配只做随机生成，与健康目标 / 智能搭配完全解耦（智能搭配只在健康目标页展示）
@@ -239,17 +226,7 @@ export default function App() {
 
   return (
     <div id="top" className="min-h-screen bg-ink font-sans text-snow relative">
-      {/* 柔和漂浮渐变光斑层（极柔和的晨曦蓝、微红、柠檬黄环境反射） */}
-      <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden" aria-hidden="true">
-        <div className="absolute -top-40 -left-40 size-[36rem] rounded-full bg-sky-200/40 blur-[110px]" />
-        <div className="absolute top-1/4 -right-40 size-[32rem] rounded-full bg-indigo-200/30 blur-[120px]" />
-        <div className="absolute top-2/3 -left-20 size-[30rem] rounded-full bg-amber-100/40 blur-[100px]" />
-        <div className="absolute -bottom-32 right-1/4 size-[34rem] rounded-full bg-rose-200/30 blur-[120px]" />
-      </div>
-
       <ScrollProgress />
-      {/* 全屏鼠标环境微高光 */}
-      <div ref={cursorLightRef} className="cursor-light" aria-hidden="true" />
       <Header
         activeModule={activeModule}
         tableCount={table.items.length}
@@ -292,21 +269,25 @@ export default function App() {
 
             {/* 首页精选食谱流 */}
             {curatedMeals.length > 0 && (
-              <section className="mx-auto max-w-6xl px-5 py-10">
-                <div className="flex items-center justify-between mb-6">
+              <section className="mx-auto max-w-6xl px-4 pb-6 pt-8 sm:px-6">
+                <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
                   <div>
-                    <h3 className="text-xl md:text-2xl font-black text-slate-900">大家都在做的热门好菜</h3>
-                    <p className="text-xs text-slate-500 mt-1">从 1500 道食谱中精选高分好菜，点击直接查看做法与营养</p>
+                    <h2 className="text-2xl font-extrabold tracking-[-0.015em] text-snow sm:text-[28px]">
+                      精选好菜
+                    </h2>
+                    <p className="mt-1 text-[13px] text-mist">
+                      从 {meals.length} 道食谱中精选高分好菜，点击查看做法与营养
+                    </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => navigate('library')}
-                    className="jelly-pill px-4 py-2 text-xs font-bold text-slate-700 hover:text-slate-900 transition active:scale-95 cursor-pointer"
+                    className="inline-flex min-h-[40px] cursor-pointer items-center rounded-xl border border-line bg-surface px-4 text-xs font-bold text-snow/80 transition-colors hover:border-grape hover:bg-accent-soft hover:text-grape"
                   >
                     查看全部 {meals.length} 道食谱 →
                   </button>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   {curatedMeals.map((meal) => (
                     <MealCard
                       key={meal.id}
@@ -349,17 +330,21 @@ export default function App() {
 
         {/* 菜谱库模块：分类 tab + 餐次 chips + 卡片网格（筛选/搜索/排序/分批渲染逻辑全部保留） */}
         {activeModule === 'library' && (
-        <section id="library" className="scroll-mt-24 px-5 py-16">
-          <div className="mx-auto max-w-6xl">
+        <section id="library" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-10 sm:px-6">
+          <div>
             <Reveal>
-              <div className="flex items-end justify-between gap-4">
+              <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <h1 className="text-2xl font-black sm:text-3xl">菜谱库</h1>
-                  <p className="mt-2 text-sm text-mist">独立浏览全部做法，不限于搭配推荐</p>
+                  <h1 className="text-2xl font-extrabold tracking-[-0.015em] text-snow sm:text-[28px]">
+                    菜谱库
+                  </h1>
+                  <p className="mt-1 text-[13px] text-mist">
+                    独立浏览全部做法，支持分类、餐次、菜系、做法与口味组合筛选
+                  </p>
                 </div>
                 {/* 过滤后的总道数（实时更新） */}
-                <span className="shrink-0 pb-0.5 text-sm text-mist">
-                  共 <strong className="font-bold text-snow">{visibleMeals.length}</strong> 道
+                <span className="shrink-0 text-[13px] text-mist">
+                  共 <strong className="font-bold text-snow tabular-nums">{visibleMeals.length}</strong> 道
                 </span>
               </div>
             </Reveal>
@@ -368,14 +353,14 @@ export default function App() {
               <div className="mt-6">
                 {/* 搜索 + 排序：400 道里快速定位 */}
                 <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <label className="glass-card flex flex-1 items-center gap-2 px-4 py-2.5 sm:max-w-sm">
-                    <span aria-hidden="true" className="text-sm text-mist">🔍</span>
+                  <label className="flex flex-1 items-center gap-2 rounded-xl border border-line bg-surface px-3.5 py-2.5 transition-colors focus-within:border-accent focus-within:shadow-[0_0_0_3px_rgba(31,107,79,0.12)] sm:max-w-sm">
+                    <span aria-hidden="true" className="text-xs font-semibold text-mist">搜</span>
                     <input
                       name="meal-search"
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
-                      placeholder="搜索菜名或简介…"
-                      className="w-full bg-transparent text-sm text-snow placeholder:text-mist/60 focus:outline-none"
+                      placeholder="搜索菜名、简介或食材…"
+                      className="w-full bg-transparent text-sm text-snow placeholder:text-mist focus:outline-none"
                     />
                   </label>
                   <select
@@ -383,7 +368,7 @@ export default function App() {
                     value={sortKey}
                     onChange={(e) => setSortKey(e.target.value as SortKey)}
                     aria-label="排序方式"
-                    className="shrink-0 rounded-full border border-white/10 bg-ink-2 px-4 py-2.5 text-sm text-snow focus:outline-none"
+                    className="shrink-0 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm font-medium text-snow focus:outline-none"
                   >
                     <option value="default">默认排序</option>
                     <option value="kcal-asc">热量从低到高</option>
@@ -404,19 +389,19 @@ export default function App() {
                       type="button"
                       onClick={() => setShowAdvancedFilters((prev) => !prev)}
                       aria-expanded={showAdvancedFilters}
-                      className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${
+                      className={`flex cursor-pointer items-center gap-1.5 rounded-[10px] border px-3.5 py-2 text-xs font-semibold transition-colors ${
                         showAdvancedFilters || (cuisineFilter !== 'all' || methodFilter !== 'all' || flavorFilter !== 'all')
-                          ? 'border border-grape/50 bg-grape/15 text-snow shadow-sm'
-                          : 'border border-white/10 bg-white/5 text-mist hover:border-white/20 hover:text-snow'
+                          ? 'border-grape bg-accent-soft font-bold text-grape'
+                          : 'border-line bg-surface text-mist hover:border-line-strong hover:text-snow'
                       }`}
                     >
-                      <span>⚙️ 菜系·做法·口味</span>
+                      <span>菜系 · 做法 · 口味</span>
                       {(cuisineFilter !== 'all' || methodFilter !== 'all' || flavorFilter !== 'all') && (
                         <span className="grid size-4 place-items-center rounded-full bg-grape text-[10px] font-bold text-white">
                           {(cuisineFilter !== 'all' ? 1 : 0) + (methodFilter !== 'all' ? 1 : 0) + (flavorFilter !== 'all' ? 1 : 0)}
                         </span>
                       )}
-                      <span className="text-[10px] text-mist">{showAdvancedFilters ? '▲' : '▼'}</span>
+                      <span className="text-[10px]">{showAdvancedFilters ? '▲' : '▼'}</span>
                     </button>
                     {(activeCategory !== 'all' || mealTypeFilter !== 'all' || cuisineFilter !== 'all' || methodFilter !== 'all' || flavorFilter !== 'all' || search.trim() !== '') && (
                       <button
@@ -429,7 +414,7 @@ export default function App() {
                           setMethodFilter('all')
                           setFlavorFilter('all')
                         }}
-                        className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-mist hover:border-tangerine/30 hover:text-tangerine transition-colors"
+                        className="cursor-pointer rounded-[10px] border border-line bg-surface px-3 py-2 text-xs font-semibold text-mist transition-colors hover:border-grape hover:text-grape"
                       >
                         清空筛选
                       </button>
@@ -439,17 +424,17 @@ export default function App() {
 
                 {/* 高级筛选抽屉（展开显示菜系/做法/口味） */}
                 {showAdvancedFilters && (
-                  <div className="glass-card mt-3 space-y-4 rounded-2xl p-4">
+                  <div className="glass-card mt-3 space-y-4 rounded-[18px] p-4">
                     <div>
-                      <div className="mb-2 text-xs font-semibold text-mist">🌏 地区菜系</div>
+                      <div className="mb-2 text-xs font-semibold text-mist">地区菜系</div>
                       <CuisineChips active={cuisineFilter} counts={cuisineCounts} onChange={setCuisineFilter} />
                     </div>
                     <div>
-                      <div className="mb-2 text-xs font-semibold text-mist">🍳 烹饪做法</div>
+                      <div className="mb-2 text-xs font-semibold text-mist">烹饪做法</div>
                       <MethodChips active={methodFilter} onChange={setMethodFilter} />
                     </div>
                     <div>
-                      <div className="mb-2 text-xs font-semibold text-mist">🌶️ 风味口感</div>
+                      <div className="mb-2 text-xs font-semibold text-mist">风味口感</div>
                       <FlavorChips active={flavorFilter} onChange={setFlavorFilter} />
                     </div>
                   </div>
@@ -461,20 +446,20 @@ export default function App() {
             {loading ? (
               <div
                 key={`${activeCategory}-${mealTypeFilter}-${sortKey}`}
-                className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+                className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
               >
                 {[0, 1, 2, 3, 4, 5].map((i) => (
                   <div
                     key={i}
-                    className="h-64 animate-pulse rounded-2xl border border-white/5 bg-ink-2"
+                    className="h-56 animate-pulse rounded-[20px] border border-line bg-surface"
                   />
                 ))}
               </div>
             ) : visibleMeals.length === 0 ? (
               /* 空态：搜索 / 筛选无匹配结果 */
-              <div className="mt-8 flex flex-col items-center gap-4 rounded-2xl border border-white/5 bg-ink-2 px-6 py-16 text-center">
-                <span aria-hidden="true" className="text-4xl">🍽️</span>
-                <p className="text-mist">没有找到匹配的食谱</p>
+              <div className="mt-6 flex flex-col items-center gap-4 rounded-[20px] border border-line bg-surface px-6 py-16 text-center">
+                <p className="text-sm font-semibold text-snow">没有找到匹配的食谱</p>
+                <p className="text-xs text-mist">换个关键词，或者清空筛选条件再看看</p>
                 <button
                   onClick={() => {
                     setSearch('')
@@ -484,7 +469,7 @@ export default function App() {
                     setMethodFilter('all')
                     setFlavorFilter('all')
                   }}
-                  className="rounded-full border border-white/10 bg-white/5 px-5 py-2 text-sm text-snow transition-colors hover:bg-white/10"
+                  className="min-h-[38px] cursor-pointer rounded-[10px] border border-line bg-surface px-4 text-sm font-semibold text-snow transition-colors hover:border-grape hover:bg-accent-soft hover:text-grape"
                 >
                   清空搜索
                 </button>
@@ -492,7 +477,7 @@ export default function App() {
             ) : (
               <div
                 key={`${activeCategory}-${mealTypeFilter}-${cuisineFilter}-${methodFilter}-${flavorFilter}-${sortKey}`}
-                className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+                className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
               >
                 {visibleMeals.slice(0, visibleCount).map((meal, i) => (
                   <Reveal key={meal.id} delay={(i % 6) * 60}>

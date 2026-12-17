@@ -1,53 +1,43 @@
 @import "tailwindcss";
 
-/* ================= 方案 5：液态果冻玻璃（VisionOS 浅色柔光）主题体系 ================= */
+/* ================= 现代中性绿主题（对齐 public/redesign-v4 视觉体系） ================= */
 @theme {
-  /* 冰川轻雾灰蓝底 + 高清透毛玻璃 + 鲜活多巴胺色彩 */
-  --color-ink: #f1f5f9;        /* 页面底色：冰川轻雾灰蓝 Slate-100 */
-  --color-ink-2: rgba(255, 255, 255, 0.72); /* 卡片表面：半透明果冻毛玻璃 */
-  --color-ink-3: rgba(255, 255, 255, 0.88); /* 更亮表面（hover） */
-  --color-snow: #0f172a;       /* 主文字：深石墨 Slate-900 */
-  --color-mist: #64748b;       /* 次要文字：Slate-500 */
-  --color-grape: #3b82f6;      /* 鲜活蓝 Blue-500 */
-  --color-berry: #6366f1;      /* 靛蓝 Indigo-500 */
-  --color-tangerine: #d97706;  /* 琥珀暖橙 Amber-600：在浅色玻璃底上保持 4.5:1+ 清晰高对比度，柔和不刺眼 */
+  /* 旧语义 token 重新映射：ink=页面底，ink-2/3=白卡片/浅面，snow=主文字，mist=次要文字 */
+  --color-ink: #f4f5f2;
+  --color-ink-2: #ffffff;
+  --color-ink-3: #f8f9f6;
+  --color-snow: #141815;
+  --color-mist: #6c746e;
+  --color-grape: #1f6b4f;
+  --color-berry: #17543e;
+  --color-tangerine: #b45309;
 
-  /* 系统字体栈，保证中文渲染与数字感 */
-  --font-sans: -apple-system, BlinkMacSystemFont, "Noto Sans SC", "PingFang SC",
-    "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  /* 新语义 token */
+  --color-surface: #ffffff;
+  --color-surface-2: #f8f9f6;
+  --color-line: #e4e7e1;
+  --color-line-strong: #cfd4cc;
+  --color-accent: #1f6b4f;
+  --color-accent-strong: #17543e;
+  --color-accent-soft: #e7f1ec;
+  --color-amber-soft: #fbf1e4;
 
-  --font-display: "Plus Jakarta Sans", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
+  --font-sans: "Manrope", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", sans-serif;
+  --font-display: "Manrope", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
     "Microsoft YaHei", sans-serif;
 
-  /* 自定义动画 */
-  --animate-float: float 14s ease-in-out infinite;
-  --animate-float-delayed: float 18s ease-in-out 3s infinite;
-  --animate-pulse-soft: pulse-soft 7s ease-in-out infinite;
-  --animate-grad-shift: grad-shift 6s ease-in-out infinite;
-  --animate-fade-up: fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-  --animate-modal-in: modal-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
-  --animate-overlay-in: overlay-in 0.25s ease both;
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  --animate-modal-in: modal-in 0.25s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  --animate-overlay-in: overlay-in 0.2s ease both;
 }
 
-/* ================= 全局 keyframes ================= */
-@keyframes float {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50%      { transform: translate3d(30px, -25px, 0) scale(1.06); }
-}
-@keyframes pulse-soft {
-  0%, 100% { opacity: 0.35; }
-  50%      { opacity: 0.75; }
-}
-@keyframes grad-shift {
-  0%, 100% { background-position: 0% 50%; }
-  50%      { background-position: 100% 50%; }
-}
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(16px); }
+  from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 @keyframes modal-in {
-  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes overlay-in {
@@ -56,166 +46,237 @@
 }
 
 /* ================= 基础样式 ================= */
-html {
-  scroll-behavior: smooth;
-}
+html { scroll-behavior: smooth; }
 body {
   background-color: var(--color-ink);
   color: var(--color-snow);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  font-feature-settings: "tnum" 0;
 }
-::selection {
-  background: rgba(59, 130, 246, 0.2);
-  color: #0f172a;
-}
+::selection { background: var(--color-accent-soft); color: var(--color-accent-strong); }
+button, input, select, textarea { font-family: inherit; }
 
-/* 现代纤细浅灰滚动条 */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+::-webkit-scrollbar-thumb { background: #d5dad2; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #bcc4b9; }
 
-/* ================= 自定义工具类 ================= */
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 
-/* 蓝紫微红多巴胺渐变文字 */
-@utility text-gradient {
-  background-image: linear-gradient(120deg, #2563eb 0%, #4f46e5 50%, #e11d48 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* ================= 通用组件类 ================= */
+.glass-card,
+.liquid-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(20, 24, 21, 0.04), 0 1px 3px rgba(20, 24, 21, 0.04);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.glass-card:hover,
+.liquid-card:hover {
+  border-color: #d8ddd5;
+  box-shadow: 0 6px 18px rgba(20, 24, 21, 0.07), 0 1px 3px rgba(20, 24, 21, 0.04);
 }
 
-/* 品牌背景渐变 */
-@utility bg-gradient-brand {
-  background-image: linear-gradient(120deg, #3b82f6 0%, #6366f1 50%, #f59e0b 100%);
-  background-size: 200% 200%;
-}
-
-/* 滚动渐入动画（配合 Reveal 组件） */
-.reveal {
-  opacity: 0;
-  transform: translateY(20px);
-  transition:
-    opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
-}
-.reveal-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* ================= 方案 5：液态果冻玻璃组件 ================= */
-
-/* 核心玻璃卡片（MealCard / 弹窗 / Bento 盒共用） */
-.glass-card, .liquid-card {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 1.5rem;
-  box-shadow: 0 10px 32px -4px rgba(148, 163, 184, 0.15), 0 1px 2px 0 rgba(255, 255, 255, 0.8) inset;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.glass-card:hover, .liquid-card:hover {
-  background: rgba(255, 255, 255, 0.82);
-  box-shadow: 0 20px 40px -8px rgba(148, 163, 184, 0.22), 0 1px 2px 0 rgba(255, 255, 255, 1) inset;
-}
-
-/* 水滴果冻微胶囊 (Jelly Pill) */
 .jelly-pill {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.95);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
   border-radius: 9999px;
-  box-shadow: 0 2px 8px rgba(100, 116, 139, 0.06);
+  box-shadow: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.jelly-pill:hover {
+  border-color: var(--color-line-strong);
 }
 
-/* 果冻实体交互按钮 (Jelly Button) */
 .jelly-btn {
-  background: #0f172a;
+  background: var(--color-accent);
   color: #ffffff;
-  border-radius: 9999px;
+  border: 1px solid transparent;
+  border-radius: 12px;
   font-weight: 700;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 1px 2px rgba(20, 24, 21, 0.06);
+  transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
 }
 .jelly-btn:hover {
-  transform: translateY(-1px) scale(1.02);
-  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.25);
+  background: var(--color-accent-strong);
+  box-shadow: 0 6px 16px rgba(20, 24, 21, 0.1);
+  transform: translateY(-1px);
 }
-.jelly-btn:active {
-  transform: scale(0.97);
-}
+.jelly-btn:active { transform: scale(0.985); }
 
-/* 渐变标题微辉光 */
-.title-glow {
-  filter: drop-shadow(0 2px 14px rgba(59, 130, 246, 0.25));
+.text-gradient {
+  color: var(--color-accent);
+  background-image: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: currentColor;
 }
-
-/* 全屏鼠标环境微高光 */
-.cursor-light {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: radial-gradient(
-    600px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(59, 130, 246, 0.05),
-    transparent 65%
-  );
+.bg-gradient-brand {
+  background-image: none;
+  background-color: var(--color-accent);
+  color: #ffffff;
 }
+.title-glow { filter: none; }
 
-/* 卡片顶部高光微反光条 */
-.light-sweep {
+/* 滚动渐入：只保留轻微位移与透明度，不再做大面积动画 */
+.reveal {
   opacity: 0;
-  transform: translateX(-200%);
+  transform: translateY(10px);
+  transition:
+    opacity 0.45s cubic-bezier(0.2, 0.7, 0.3, 1),
+    transform 0.45s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
-.group:hover .light-sweep {
-  opacity: 1;
-  animation: light-sweep 1.2s ease-in-out infinite;
+.reveal-visible { opacity: 1; transform: translateY(0); }
+
+/* 禁用旧版装饰层（光斑 / 扫光 / 跑马灯 / kinetic 位移） */
+.cursor-light { display: none; }
+.light-sweep { display: none; }
+.marquee { white-space: normal; overflow: visible; }
+.marquee-track { display: flex; width: auto; animation: none; }
+.kinetic-word { transform: none !important; will-change: auto; }
+
+/* 旧版渐变色块统一改为纯色 / 浅面，避免残留渐变与高饱和 */
+[class*="bg-gradient-to-"] { background-image: none !important; }
+[class*="bg-gradient-to-"][class*="text-white"] {
+  background-color: var(--color-accent) !important;
+  color: #ffffff !important;
 }
-@keyframes light-sweep {
-  0% { transform: translateX(-200%); }
-  60%, 100% { transform: translateX(500%); }
+[class*="bg-gradient-to-"]:not(.liquid-card):not(.glass-card):not([class*="text-white"]) {
+  background-color: var(--color-surface-2);
 }
 
-/* 跑马灯标语条 */
-.marquee {
-  overflow: hidden;
-  white-space: nowrap;
-}
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee-scroll 32s linear infinite;
-}
-@keyframes marquee-scroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-/* kinetic 标题词块 */
-.kinetic-word {
-  display: inline-block;
-  will-change: transform;
+/* ================= 旧组件硬编码色板的兼容覆盖 ================= */
+/* 边框：旧白色半透明描边 → 中性细线 */
+[class~="border-white"],
+[class~="border-white/90"],
+[class~="border-white/95"],
+[class~="border-white/25"],
+[class~="border-white/20"],
+[class~="border-white/15"],
+[class~="border-white/10"],
+[class~="border-white/8"],
+[class~="border-white/5"],
+[class~="border-slate-100"],
+[class~="border-slate-200"],
+[class~="border-slate-200/60"],
+[class~="border-slate-200/80"],
+[class~="border-slate-200/90"] {
+  border-color: var(--color-line) !important;
 }
 
-/* ================= 浅色主题兼容微调（适配各子模块原有白透明边框） ================= */
-.border-white\/10 {
-  border-color: rgba(226, 232, 240, 0.8) !important;
+/* 浅透明白底：小面积元素统一成浅灰面，卡片由 glass/liquid-card 接管 */
+[class~="bg-white/4"],
+[class~="bg-white/5"],
+[class~="bg-white/8"],
+[class~="bg-white/10"],
+[class~="bg-white/40"],
+[class~="bg-white/50"] {
+  background-color: var(--color-surface-2) !important;
 }
-.border-white\/8, .border-white\/5 {
-  border-color: rgba(226, 232, 240, 0.6) !important;
+[class~="bg-white/60"],
+[class~="bg-white/70"],
+[class~="bg-white/80"],
+[class~="bg-white/90"],
+[class~="bg-white/95"] {
+  background-color: var(--color-surface) !important;
 }
-.border-white\/15 {
-  border-color: rgba(203, 213, 225, 0.8) !important;
+
+/* 文字颜色：旧 slate / 蓝紫色板 → 中性墨色与主题绿 */
+[class~="text-slate-950"],
+[class~="text-slate-900"],
+[class~="text-slate-800"] { color: var(--color-snow) !important; }
+[class~="text-slate-700"],
+[class~="text-slate-600"] { color: #3f4641 !important; }
+[class~="text-slate-500"],
+[class~="text-slate-400"] { color: var(--color-mist) !important; }
+
+[class~="text-blue-600"],
+[class~="text-blue-700"],
+[class~="text-indigo-600"],
+[class~="text-indigo-700"],
+[class~="text-violet-700"],
+[class~="text-sky-700"] { color: var(--color-accent) !important; }
+
+[class~="text-emerald-300"],
+[class~="text-emerald-400"],
+[class~="text-emerald-600"],
+[class~="text-emerald-700"] { color: var(--color-accent) !important; }
+
+[class~="text-rose-500"],
+[class~="text-rose-600"],
+[class~="text-rose-700"],
+[class~="text-red-700"] { color: #9a3c26 !important; }
+
+[class~="text-amber-300"],
+[class~="text-amber-600"],
+[class~="text-amber-800"],
+[class~="text-amber-900"] { color: var(--color-tangerine) !important; }
+
+/* 背景色：旧浅色 / 马卡龙色块 → 中性浅面或主题绿 */
+[class~="bg-slate-900"],
+[class~="bg-slate-800"] { background-color: var(--color-accent) !important; }
+[class~="bg-slate-100"],
+[class~="bg-slate-100/80"],
+[class~="bg-slate-100/90"],
+[class~="bg-slate-200"] { background-color: var(--color-surface-2) !important; }
+[class~="bg-blue-50"],
+[class~="bg-indigo-50"],
+[class~="bg-rose-50"],
+[class~="bg-amber-50"],
+[class~="bg-amber-50/90"] { background-color: var(--color-surface-2) !important; }
+[class~="bg-emerald-500"],
+[class~="bg-emerald-500/10"] { background-color: var(--color-accent) !important; }
+[class~="bg-blue-500/10"],
+[class~="bg-sky-500/10"],
+[class~="bg-violet-500/10"] { background-color: var(--color-accent-soft) !important; }
+
+[class~="border-blue-400"],
+[class~="border-blue-500/20"],
+[class~="border-emerald-500/25"],
+[class~="border-emerald-500/30"],
+[class~="border-emerald-500/40"],
+[class~="border-emerald-500/50"],
+[class~="border-rose-500/25"],
+[class~="border-rose-200/60"],
+[class~="border-indigo-200/60"],
+[class~="border-amber-500/25"],
+[class~="border-amber-200/80"],
+[class~="border-amber-300/80"],
+[class~="border-violet-500/25"],
+[class~="border-sky-500/25"],
+[class~="border-yellow-500/25"],
+[class~="border-red-500/25"] {
+  border-color: var(--color-line) !important;
 }
-.bg-white\/5, .bg-white\/4 {
-  background-color: rgba(255, 255, 255, 0.65) !important;
+
+/* 焦点环统一主题绿 */
+[class*="ring-blue-"],
+[class*="ring-grape"] { --tw-ring-color: var(--color-accent) !important; }
+
+/* 表单控件细节：圆角、细边框、柔和焦点 */
+input[type="number"],
+input[type="search"],
+input[type="text"],
+select,
+textarea {
+  border-radius: 10px;
 }
-.bg-white\/8, .bg-white\/10 {
-  background-color: rgba(255, 255, 255, 0.8) !important;
+input::placeholder,
+textarea::placeholder { color: var(--color-mist); opacity: 0.8; }
+select option { background: #ffffff; color: var(--color-snow); }
+
+/* 模态遮罩保持中性暗色 */
+.bg-black\/60 { background-color: rgba(20, 24, 21, 0.45) !important; }
+.bg-black\/30 { background-color: rgba(20, 24, 21, 0.25) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

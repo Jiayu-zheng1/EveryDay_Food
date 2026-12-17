@@ -24,10 +24,10 @@ export default function MethodChips({ active, onChange }: MethodChipsProps) {
             key={method}
             onClick={() => onChange(method)}
             aria-pressed={isActive}
-            className={`rounded-full px-3 py-1 text-xs font-semibold transition-all duration-300 active:scale-95 ${
+            className={`cursor-pointer rounded-[10px] px-3 py-1.5 text-xs font-semibold transition-colors ${
               isActive
-                ? 'scale-105 bg-gradient-brand text-white shadow-md shadow-grape/20'
-                : 'border border-white/10 bg-white/5 text-mist hover:scale-[1.03] hover:border-grape/40 hover:text-snow'
+                ? 'bg-accent-soft font-bold text-grape'
+                : 'border border-line bg-surface text-mist hover:border-grape/40 hover:text-grape'
             }`}
           >
             {method === 'all' ? '全部' : method}

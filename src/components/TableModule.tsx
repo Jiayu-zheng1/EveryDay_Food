@@ -32,8 +32,8 @@ const CATEGORY_META: Record<Category, CategoryMeta> = getCategoryMeta()
 
 /** 视图切换标签 */
 const VIEW_TABS: Array<{ key: 'dishes' | 'shopping'; label: string }> = [
-  { key: 'dishes', label: '🍽️ 菜品' },
-  { key: 'shopping', label: '📋 购物清单' },
+  { key: 'dishes', label: '菜品' },
+  { key: 'shopping', label: '购物清单' },
 ]
 
 const STORAGE_CHECKED_KEY = 'moments-food-shopping-checked-v1'
@@ -201,20 +201,20 @@ export default function TableModule({
   // 空态：两视图共用（items 为空时没有可展示的菜品/食材）
   if (items.length === 0) {
     return (
-      <section id="table" className="scroll-mt-24 px-5 py-16">
+      <section id="table" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-10 sm:px-6">
         <div className="mx-auto max-w-6xl">
           <Reveal>
-            <h1 className="text-2xl font-black sm:text-3xl">🛒 我的餐桌</h1>
-            <p className="mt-2 text-sm text-mist">一家人这顿吃什么，都在这儿</p>
+            <h1 className="text-2xl font-extrabold tracking-[-0.015em] text-snow sm:text-[28px]">我的餐桌</h1>
+            <p className="mt-1 text-[13px] text-mist">一家人这顿吃什么，都在这儿</p>
           </Reveal>
           <Reveal delay={60}>
-            <div className="glass-card mt-12 rounded-3xl py-16 text-center">
-              <p className="text-5xl">🍽️</p>
-              <p className="mt-4 text-mist">餐桌上还空着，去菜谱库或家宴聚餐加点菜吧</p>
+            <div className="glass-card mt-6 rounded-[20px] px-6 py-14 text-center">
+              <p className="text-base font-bold text-snow">餐桌还是空的</p>
+              <p className="mt-1.5 text-[13px] text-mist">去菜谱库或家宴聚餐挑几道菜，热量与食材会自动汇总</p>
               <button
                 type="button"
                 onClick={() => (onNavigate ? onNavigate('library') : (window.location.hash = '#library'))}
-                className="mt-6 rounded-full bg-gradient-brand px-8 py-3 font-bold text-white transition-all hover:scale-105 active:scale-95"
+                className="mt-5 inline-flex min-h-[42px] cursor-pointer items-center rounded-xl bg-grape px-6 text-sm font-bold text-white transition-colors hover:bg-berry"
               >
                 去菜谱库
               </button>
@@ -226,20 +226,20 @@ export default function TableModule({
   }
 
   return (
-    <section id="table" className="scroll-mt-24 px-5 py-16">
+    <section id="table" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-10 sm:px-6">
       <div className="mx-auto max-w-6xl">
         {/* 标题区 */}
         <Reveal>
-          <h1 className="text-2xl font-black sm:text-3xl">🛒 我的餐桌</h1>
-          <p className="mt-2 text-sm text-mist">一家人这顿吃什么，都在这儿</p>
+          <h1 className="text-2xl font-extrabold tracking-[-0.015em] text-snow sm:text-[28px]">我的餐桌</h1>
+          <p className="mt-1 text-[13px] text-mist">一家人这顿吃什么，都在这儿</p>
         </Reveal>
 
         {/* 顶部汇总卡：道数 + 热量 + 三大营养素 + 双视图切换胶囊 */}
         <Reveal delay={60}>
-          <div className="glass-card mt-12 rounded-2xl p-6">
+          <div className="glass-card mt-6 rounded-[20px] p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <p className="text-sm leading-relaxed text-snow">
-                <span className="text-2xl font-black text-tangerine">{items.length}</span> 道 · 🔥{' '}
+                <span className="text-2xl font-extrabold text-grape">{items.length}</span> 道 ·{' '}
                 <span className="font-bold">{kcalTotal}</span> kcal · 蛋白{' '}
                 <span className="font-bold text-grape">{proteinTotal}</span>g · 碳水{' '}
                 <span className="font-bold">{carbsTotal}</span>g · 脂肪{' '}
@@ -254,10 +254,10 @@ export default function TableModule({
                       type="button"
                       onClick={() => setView(tab.key)}
                       aria-pressed={isActive}
-                      className={`rounded-full px-5 py-2 text-sm font-semibold transition-all duration-300 active:scale-95 ${
+                      className={`cursor-pointer rounded-[10px] px-4 py-1.5 text-[12.5px] font-semibold transition-colors ${
                         isActive
-                          ? 'scale-105 bg-gradient-brand text-white shadow-lg shadow-grape/25'
-                          : 'border border-white/10 bg-white/5 text-mist hover:scale-[1.03] hover:border-grape/40 hover:text-snow'
+                          ? 'bg-accent-soft font-bold text-grape'
+                          : 'border border-line bg-surface text-mist hover:border-grape/40 hover:text-snow'
                       }`}
                     >
                       {tab.label}
@@ -337,21 +337,21 @@ export default function TableModule({
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="rounded-full bg-gradient-brand px-4 py-2 text-sm font-bold text-white shadow-lg shadow-grape/25 transition-all hover:scale-105 active:scale-95"
+                  className="min-h-[38px] cursor-pointer rounded-[10px] bg-grape px-4 text-[13px] font-bold text-white transition-colors hover:bg-berry"
                 >
                   复制纯文本
                 </button>
                 <button
                   type="button"
                   onClick={handleCopyMarkdown}
-                  className="rounded-full border border-grape/30 bg-grape/15 px-4 py-2 text-sm font-semibold text-snow transition-all hover:scale-[1.03] hover:bg-grape/25"
+                  className="min-h-[38px] cursor-pointer rounded-[10px] border border-grape bg-accent-soft px-4 text-[13px] font-semibold text-grape transition-colors hover:border-berry"
                 >
                   复制 Markdown
                 </button>
                 <button
                   type="button"
                   onClick={handleDownloadMarkdown}
-                  className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-mist transition-all hover:scale-[1.03] hover:text-snow"
+                  className="min-h-[38px] cursor-pointer rounded-[10px] border border-line bg-surface px-4 text-[13px] font-semibold text-mist transition-colors hover:border-line-strong hover:text-snow"
                 >
                   导出 .md
                 </button>
@@ -359,7 +359,7 @@ export default function TableModule({
                   <button
                     type="button"
                     onClick={handleResetChecked}
-                    className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-mist transition-all hover:scale-[1.03] hover:text-snow"
+                    className="min-h-[38px] cursor-pointer rounded-[10px] border border-line bg-surface px-4 text-[13px] font-semibold text-mist transition-colors hover:border-line-strong hover:text-snow"
                   >
                     重置打卡
                   </button>
@@ -367,7 +367,7 @@ export default function TableModule({
                 <button
                   type="button"
                   onClick={handleClear}
-                  className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-tangerine transition-all hover:scale-[1.03] hover:border-tangerine/40"
+                  className="min-h-[38px] cursor-pointer rounded-[10px] border border-line bg-surface px-4 text-[13px] font-semibold text-tangerine transition-colors hover:border-tangerine"
                 >
                   清空餐桌
                 </button>

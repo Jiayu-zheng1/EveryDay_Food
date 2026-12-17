@@ -47,16 +47,16 @@ export default function CuisineChips({ active, counts, onChange }: CuisineChipsP
             key={key}
             onClick={() => onChange(key)}
             aria-pressed={isActive}
-            className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition-all duration-300 active:scale-95 ${
+            className={`flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 py-1.5 text-xs font-semibold transition-colors ${
               isActive
-                ? 'bg-gradient-brand text-white shadow-lg shadow-grape/25'
-                : 'border border-white/10 bg-white/5 text-mist hover:scale-[1.03] hover:border-grape/40 hover:text-snow'
+                ? 'bg-accent-soft font-bold text-grape'
+                : 'border border-line bg-surface text-mist hover:border-grape/40 hover:text-grape'
             }`}
           >
             <span>
               {meta.emoji} {meta.label}
             </span>
-            <span className={`text-[10px] ${isActive ? 'text-white/80' : 'text-mist/90'}`}>{count}</span>
+            <span className={`text-[10px] ${isActive ? 'text-grape/80' : 'text-mist/80'}`}>{count}</span>
           </button>
         )
       })}

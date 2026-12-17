@@ -31,14 +31,14 @@ export default function CategoryTabs({ active, counts, categoryMeta, onChange }:
             key={tab.key}
             onClick={() => onChange(tab.key)}
             aria-pressed={isActive}
-            className={`rounded-full px-5 py-2 text-sm font-semibold transition-all duration-300 active:scale-95 ${
+            className={`cursor-pointer rounded-[10px] px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
               isActive
-                ? 'scale-105 bg-gradient-brand text-white shadow-lg shadow-grape/25'
-                : 'border border-white/10 bg-white/5 text-mist hover:scale-[1.03] hover:border-grape/40 hover:text-snow'
+                ? 'bg-accent-soft font-bold text-grape'
+                : 'border border-line bg-surface text-mist hover:border-grape/40 hover:text-grape'
             }`}
           >
             {tab.label}
-            <span className={`ml-1.5 text-xs ${isActive ? 'text-white/70' : 'text-mist/85'}`}>
+            <span className={`ml-1.5 text-[11px] ${isActive ? 'text-grape/80' : 'text-mist/80'}`}>
               {counts[tab.key]}
             </span>
           </button>
