@@ -138,22 +138,21 @@ export default function CalorieCalculator({
   const maxMacro = Math.max(results.proteinG, results.carbsG, results.fatG)
 
   return (
-    <section id="calculator" className="relative scroll-mt-24 px-5 py-8">
-      <div className="mx-auto max-w-6xl">
+    <section id="calculator" className="relative scroll-mt-24 py-8">
+      <div>
         <Reveal>
-          <h2 className="flex items-center gap-2.5 text-2xl font-black sm:text-3xl">
-            <span aria-hidden="true" className="inline-block h-5 w-1.5 rounded-full bg-gradient-to-b from-tangerine to-grape" />
+          <h2 className="text-2xl font-extrabold tracking-[-0.015em] text-snow sm:text-[28px]">
             热量计算器
           </h2>
-          <p className="mt-2 text-sm text-mist">
+          <p className="mt-1 text-[13px] text-mist">
             输入你的身体数据与目标，算清每日热量和三大营养素，还能一键生成智能三餐搭配
           </p>
         </Reveal>
 
         <Reveal delay={100}>
-          <div className="mt-6 overflow-hidden rounded-2xl border border-white/8 bg-white/4 backdrop-blur-xl">
+          <div className="mt-4 overflow-hidden rounded-[20px] border border-line bg-surface shadow-[0_1px_2px_rgba(20,24,21,0.04)]">
             {/* 表单区 */}
-            <div className="grid gap-6 p-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-5 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4">
               <Field label="性别">
                 <Segmented
                   options={GENDER_OPTIONS}
@@ -221,9 +220,9 @@ export default function CalorieCalculator({
                 <button
                   type="button"
                   onClick={onSubmit}
-                  className="w-full rounded-xl bg-gradient-brand px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-berry/25 transition-all duration-300 hover:scale-[1.02] hover:shadow-berry/40 active:scale-95"
+                  className="min-h-[42px] w-full cursor-pointer rounded-xl bg-grape px-6 text-sm font-bold text-white transition-colors hover:bg-berry"
                 >
-                  ⚡ 计算我的每日热量
+                  计算我的每日热量
                 </button>
               </div>
             </div>
@@ -240,11 +239,11 @@ export default function CalorieCalculator({
 
             {/* 结果卡：提交后展示 */}
             {submitted && (
-              <div className="border-t border-white/8 bg-ink p-6">
+              <div className="border-t border-line bg-surface p-5 sm:p-6">
                 {/* BMI 卡片：身高/体重未填写或无效时不计算（calculateBMI 返回 null），
                     展示提示而非 NaN；数值可算时展示完整卡片 */}
                 {bmi ? (
-                  <div className="mb-5 rounded-2xl border border-white/8 bg-ink-2 p-4">
+                  <div className="mb-5 rounded-[16px] border border-line bg-surface-2 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <p className="text-sm font-semibold text-snow">
                         BMI{' '}
@@ -285,7 +284,7 @@ export default function CalorieCalculator({
                     </div>
                   </div>
                 ) : (
-                  <div className="mb-5 rounded-2xl border border-white/8 bg-ink-2 p-4 text-sm text-mist">
+                  <div className="mb-5 rounded-[16px] border border-line bg-surface-2 p-4 text-sm text-mist">
                     请填写完整的身高和体重后再查看 BMI
                   </div>
                 )}
@@ -293,7 +292,7 @@ export default function CalorieCalculator({
                 <div className="grid gap-6 sm:grid-cols-2">
                   {/* 热量概览 */}
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="rounded-2xl border border-white/8 bg-ink-2 p-4 text-center">
+                    <div className="rounded-[16px] border border-line bg-surface-2 p-4 text-center">
                       <p className="text-xs text-mist">每日总消耗 TDEE</p>
                       <p className="mt-1 text-2xl font-black text-snow">
                         {results.tdee}
@@ -301,7 +300,7 @@ export default function CalorieCalculator({
                       </p>
                       <p className="mt-1 text-[11px] text-mist/90">基础代谢 BMR {results.bmr} kcal</p>
                     </div>
-                    <div className="rounded-2xl border border-white/8 bg-ink-2 p-4 text-center">
+                    <div className="rounded-[16px] border border-line bg-surface-2 p-4 text-center">
                       <p className="text-xs text-mist">目标热量</p>
                       <p className="mt-1 text-2xl font-black">
                         <span className="text-gradient">{results.targetKcal}</span>
@@ -310,7 +309,7 @@ export default function CalorieCalculator({
                     </div>
 
                     {/* 三餐热量分配 */}
-                    <div className="col-span-2 rounded-2xl border border-white/8 bg-ink-2 p-4">
+                    <div className="col-span-2 rounded-[16px] border border-line bg-surface-2 p-4">
                       <p className="text-xs font-semibold text-mist">三餐热量分配</p>
                       <div className="mt-2 flex flex-wrap gap-2">
                         {mealSplit.map((item) => (
@@ -326,7 +325,7 @@ export default function CalorieCalculator({
                   </div>
 
                   {/* 宏量营养条 */}
-                  <div className="flex flex-col justify-center gap-3 rounded-2xl border border-white/8 bg-ink-2 p-4">
+                  <div className="flex flex-col justify-center gap-3 rounded-[16px] border border-line bg-surface-2 p-4">
                     {MACRO_BARS.map((item) => {
                       const grams = results[item.key]
                       const kcal = grams * KCAL_PER_GRAM[item.key]
@@ -354,9 +353,9 @@ export default function CalorieCalculator({
                         type="button"
                         onClick={onGenerate}
                         disabled={meals.length === 0}
-                        className="rounded-full bg-gradient-brand px-5 py-2 text-sm font-bold text-white shadow-lg shadow-berry/25 transition-all duration-300 hover:scale-[1.03] active:scale-95 disabled:opacity-50"
+                        className="min-h-[40px] cursor-pointer rounded-xl bg-grape px-5 text-sm font-bold text-white transition-colors hover:bg-berry disabled:opacity-50"
                       >
-                        🥗 生成智能三餐搭配
+                        生成智能三餐搭配
                       </button>
                       {hasSmartPlan && (
                         <span className="text-xs text-grape">已生成，展示在下方搭配区（可点击重新生成）</span>
@@ -365,9 +364,9 @@ export default function CalorieCalculator({
                       <button
                         type="button"
                         onClick={onReset}
-                        className="ml-auto rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-mist transition-all duration-300 hover:border-tangerine/40 hover:text-snow active:scale-95"
+                        className="ml-auto min-h-[38px] cursor-pointer rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-mist transition-colors hover:border-line-strong hover:text-snow"
                       >
-                        🔄 重置
+                        重置
                       </button>
                     </div>
                   </div>

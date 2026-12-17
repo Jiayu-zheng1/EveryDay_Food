@@ -8,20 +8,13 @@ interface HeaderProps {
   onOpenSponsor?: () => void
 }
 
-/**
- * 顶部导航：吸顶，滚动后叠加毛玻璃背景；含 logo 与 5 个模块 tab
- * 模块导航（今日搭配 / 健康目标 / 菜谱库 / 年夜饭 / 我的餐桌）由 App 统一管理：
- * 点击 tab 调用 onNavigate 切换 activeModule 并回到页面顶部，纯展示组件
- * 视觉参考 public/redesign/modular.html 的 .mod-tab：胶囊 tab + 激活态渐变高亮
- */
-
-// 模块 tab 配置：key 与 App.activeModule 一一对应
+/** 模块导航 tab 配置：key 与 App.activeModule 一一对应 */
 const TABS: Array<{ key: ModuleKey; label: string }> = [
-  { key: 'home', label: '🏠 今日搭配' },
-  { key: 'goals', label: '🎯 健康目标' },
-  { key: 'library', label: '📚 菜谱库' },
-  { key: 'newyear', label: '🏮 家宴聚餐' },
-  { key: 'table', label: '🛒 我的餐桌' },
+  { key: 'home', label: '今日搭配' },
+  { key: 'goals', label: '健康目标' },
+  { key: 'library', label: '菜谱库' },
+  { key: 'newyear', label: '家宴聚餐' },
+  { key: 'table', label: '我的餐桌' },
 ]
 
 const GITHUB_URL = 'https://github.com/Jiayu-zheng1/EveryDay_Food'
@@ -39,130 +32,141 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
 
+/**
+ * 顶部导航：白色吸顶细边栏；桌面端导航居中，手机端横向滚动
+ * 保留滚动监听（离线提示 / 安装提示 / 赞助入口），模块切换由 App 管理
+ */
 export default function Header({ activeModule, tableCount, onNavigate, onOpenSponsor }: HeaderProps) {
-  const [scrolled, setScrolled] = useState(false)
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [isOffline, setIsOffline] = useState(() => (typeof navigator !== 'undefined' ? !navigator.onLine : false))
 
-  // 滚动与网络状态监听
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16)
     const onOffline = () => setIsOffline(true)
     const onOnline = () => setIsOffline(false)
     const onBeforeInstall = (e: Event) => {
       e.preventDefault()
       setInstallPrompt(e as BeforeInstallPromptEvent)
     }
-
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('offline', onOffline)
     window.addEventListener('online', onOnline)
     window.addEventListener('beforeinstallprompt', onBeforeInstall)
     return () => {
-      window.removeEventListener('scroll', onScroll)
       window.removeEventListener('offline', onOffline)
       window.removeEventListener('online', onOnline)
       window.removeEventListener('beforeinstallprompt', onBeforeInstall)
     }
   }, [])
-  return (
-    <header className={`fixed inset-x-0 top-3 z-40 px-3 sm:px-6 transition-all duration-300 ${scrolled ? 'shadow-xs' : ''}`}>
-      <div className={`mx-auto flex w-full max-w-6xl items-center justify-between gap-3 rounded-full border border-white/90 bg-white/80 px-3 py-2 shadow-lg shadow-slate-200/50 backdrop-blur-2xl transition-all sm:px-5 ${scrolled ? 'bg-white/95 shadow-md shadow-slate-200/70' : ''}`}>
-        {/* logo：点击回首页 */}
-        <a
-          href="#top"
-          onClick={(e) => {
-            e.preventDefault()
-            onNavigate('home')
-          }}
-          className="flex shrink-0 items-center gap-2"
-        >
-          <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-amber-500 text-lg shadow-sm">
-            🍱
-          </span>
-          <span className="font-extrabold tracking-tight text-slate-900">每日食光</span>
-          <span className="hidden sm:inline-block rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-bold text-blue-600 border border-blue-500/20 whitespace-nowrap">
-            1500 道热量全算好
-          </span>
-        </a>
 
-        {/* 模块导航 */}
-        <div className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:gap-3">
+  const renderTab = (tab: (typeof TABS)[number], mobile = false) => {
+    const active = activeModule === tab.key
+    return (
+      <button
+        key={tab.key}
+        type="button"
+        role="tab"
+        aria-selected={active}
+        onClick={() => onNavigate(tab.key)}
+        className={`whitespace-nowrap rounded-[10px] px-3.5 py-2 text-[13px] font-semibold transition-colors duration-150 ${
+          active
+            ? 'bg-accent-soft font-bold text-grape'
+            : 'text-mist hover:bg-surface-2 hover:text-snow'
+        } ${mobile ? 'text-[12.5px] px-3 py-1.5' : ''}`}
+      >
+        {tab.label}
+        {tab.key === 'table' && tableCount > 0 && (
+          <span className="ml-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-grape px-1.5 py-px text-[10px] font-bold text-white tabular-nums">
+            {tableCount}
+          </span>
+        )}
+      </button>
+    )
+  }
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-line bg-surface/95">
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <div className="flex h-16 items-center gap-4">
+          {/* 品牌：点击回首页 */}
+          <a
+            href="#top"
+            onClick={(e) => {
+              e.preventDefault()
+              onNavigate('home')
+            }}
+            className="flex shrink-0 items-center gap-2.5"
+          >
+            <span className="grid size-9 place-items-center rounded-[10px] bg-grape text-[16px] font-black leading-none text-white">
+              食
+            </span>
+            <span className="leading-tight">
+              <span className="block text-[17px] font-extrabold tracking-tight text-snow">每日食光</span>
+              <span className="hidden text-[9.5px] font-semibold tracking-[0.14em] text-mist sm:block">
+                EVERYDAY FOOD
+              </span>
+            </span>
+          </a>
+
+          {/* 桌面端模块导航 */}
           <nav
             role="tablist"
             aria-label="模块导航"
-            className="flex items-center gap-1 overflow-x-auto rounded-full bg-slate-100/70 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="mx-auto hidden items-center gap-0.5 md:flex"
           >
-            {TABS.map((tab) => {
-              const active = activeModule === tab.key
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => onNavigate(tab.key)}
-                  className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs transition-all duration-200 sm:px-4 ${
-                    active
-                      ? 'bg-slate-900 font-extrabold text-white shadow-xs'
-                      : 'font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60'
-                  }`}
-                >
-                  {tab.label}
-                  {/* 我的餐桌数量角标 */}
-                  {tab.key === 'table' && tableCount > 0 && (
-                    <span className="ml-1 rounded-full bg-amber-400 px-1.5 py-0.2 text-[10px] font-black text-slate-950">
-                      {tableCount}
-                    </span>
-                  )}
-                </button>
-              )
-            })}
+            {TABS.map((tab) => renderTab(tab))}
           </nav>
 
-          {onOpenSponsor && (
-            <button
-              type="button"
-              onClick={onOpenSponsor}
-              className="hidden md:inline-flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:shadow-md transition active:scale-95"
-            >
-              <span>🧋</span>
-              <span>请喝奶茶</span>
-            </button>
-          )}
+          <div className="ml-auto flex shrink-0 items-center gap-2 md:ml-0">
+            {onOpenSponsor && (
+              <button
+                type="button"
+                onClick={onOpenSponsor}
+                className="hidden min-h-[36px] items-center rounded-[10px] border border-line bg-surface px-3 text-xs font-semibold text-snow/80 transition-colors hover:border-line-strong hover:bg-surface-2 lg:inline-flex"
+              >
+                支持一下
+              </button>
+            )}
 
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            title="GitHub：Jiayu-zheng1/EveryDay_Food —— 创作不易，如果对你有帮助，可以帮忙 star 一下，谢谢！"
-            aria-label="GitHub 仓库 Jiayu-zheng1/EveryDay_Food，创作不易，如果对你有帮助，可以帮忙 star 一下，谢谢！"
-            className="group flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/80 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-xs transition-all hover:border-amber-400 hover:text-amber-600 active:scale-95"
-          >
-            <GithubIcon className="size-3.5 transition-transform duration-300 group-hover:scale-110" />
-            <span className="hidden sm:inline">Star</span>
-          </a>
+            {installPrompt && (
+              <button
+                type="button"
+                onClick={async () => {
+                  await installPrompt.prompt()
+                  const choice = await installPrompt.userChoice
+                  if (choice.outcome === 'accepted') setInstallPrompt(null)
+                }}
+                className="inline-flex min-h-[36px] items-center rounded-[10px] border border-line bg-surface px-3 text-xs font-semibold text-snow/80 transition-colors hover:border-accent hover:text-grape"
+              >
+                安装到桌面
+              </button>
+            )}
 
-          {installPrompt && (
-            <button
-              type="button"
-              onClick={async () => {
-                await installPrompt.prompt()
-                const choice = await installPrompt.userChoice
-                if (choice.outcome === 'accepted') setInstallPrompt(null)
-              }}
-              className="flex shrink-0 items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs font-bold text-blue-700 transition-all hover:scale-105"
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="GitHub：Jiayu-zheng1/EveryDay_Food —— 创作不易，如果对你有帮助，可以帮忙 star 一下，谢谢！"
+              aria-label="GitHub 仓库 Jiayu-zheng1/EveryDay_Food"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-line bg-surface px-3 text-xs font-semibold text-snow/80 transition-colors hover:border-line-strong hover:bg-surface-2 hover:text-snow"
             >
-              <span>📲</span>
-              <span className="hidden sm:inline">桌面版</span>
-            </button>
-          )}
+              <GithubIcon className="size-3.5" />
+              <span className="hidden sm:inline">GitHub</span>
+            </a>
+          </div>
         </div>
+
+        {/* 手机端模块导航：横向滚动 */}
+        <nav
+          role="tablist"
+          aria-label="模块导航（移动端）"
+          className="-mx-1 flex items-center gap-1 overflow-x-auto px-1 pb-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
+        >
+          {TABS.map((tab) => renderTab(tab, true))}
+        </nav>
       </div>
+
       {isOffline && (
-        <div className="border-t border-amber-500/20 bg-amber-500/20 px-4 py-1.5 text-center text-xs font-medium text-amber-300 backdrop-blur-md">
-          📡 当前处于离线状态，已为您加载离线缓存食谱
+        <div className="border-t border-line bg-amber-soft px-4 py-1.5 text-center text-xs font-medium text-tangerine">
+          当前处于离线状态，已为您加载离线缓存食谱
         </div>
       )}
     </header>

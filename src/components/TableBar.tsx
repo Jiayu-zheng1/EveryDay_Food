@@ -14,10 +14,8 @@ interface TableBarProps {
 }
 
 /**
- * 底部浮动「我的餐桌」栏：已选菜品 chips + 营养合计 + 清空按钮
- * 固定底部居中；items 为空时不渲染。
- * 为避免与右下角 BackToTop 按钮重叠，整体抬高到底部 20（bottom-20），
- * 并让内容条宽度收缩、靠左对齐（不占满），两者互不遮挡。
+ * 底部浮动「我的餐桌」栏：已选菜品 + 营养合计 + 清空 / 去清单
+ * 固定底部居中；items 为空时不渲染；整体抬高避免遮挡右下角返回顶部按钮
  */
 export default function TableBar({
   items,
@@ -29,43 +27,40 @@ export default function TableBar({
   onClear,
   onNavigate,
 }: TableBarProps) {
-  // 餐桌为空时不渲染
   if (items.length === 0) return null
 
   return (
-    /* role=region：底部浮动栏不在 main/footer 等 landmark 内，给它一个可命名的
-       content region，满足 axe region 规则（内容都应落在 landmark 中） */
     <div
       role="region"
       aria-label="我的餐桌"
-      className="fixed inset-x-0 bottom-6 z-40 flex justify-center px-4 pointer-events-none"
+      className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4"
     >
-      <div className="liquid-card !rounded-full w-full max-w-2xl px-5 py-3 pointer-events-auto flex items-center justify-between gap-3 shadow-2xl border border-white/95 backdrop-blur-2xl">
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          {/* 状态徽章 */}
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="size-2 rounded-full bg-emerald-500 animate-ping" />
-            <p className="text-xs font-black text-slate-900 hidden sm:inline">我的餐桌</p>
-            <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[11px] font-black text-white font-display">
+      <div className="pointer-events-auto flex w-full max-w-3xl items-center justify-between gap-3 rounded-[18px] border border-line bg-surface px-4 py-2.5 shadow-[0_8px_24px_rgba(20,24,21,0.1),0_1px_3px_rgba(20,24,21,0.05)]">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          {/* 状态与道数 */}
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="size-2 rounded-full bg-grape" aria-hidden="true" />
+            <p className="hidden text-xs font-bold text-snow sm:inline">我的餐桌</p>
+            <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-bold text-grape tabular-nums">
               {items.length} 道
             </span>
           </div>
 
-          <div className="h-4 w-px bg-slate-200 shrink-0" />
+          <div className="h-5 w-px shrink-0 bg-line" />
 
-          {/* 中间已选菜品横向滑动 */}
+          {/* 中间已选菜品横向滚动 */}
           <div className="flex flex-1 gap-1.5 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {items.map((meal) => (
               <span
                 key={meal.id}
-                className="flex shrink-0 items-center gap-1.5 rounded-full bg-slate-100/90 px-2.5 py-1 text-xs font-bold text-slate-800"
+                className="flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[11.5px] font-semibold text-snow/85"
               >
                 <span>{meal.name}</span>
                 <button
                   type="button"
                   aria-label={`移除 ${meal.name}`}
                   onClick={() => onRemove(meal.id)}
-                  className="text-slate-400 hover:text-rose-500 transition-colors"
+                  className="cursor-pointer text-mist transition-colors hover:text-tangerine"
                 >
                   ✕
                 </button>
@@ -74,15 +69,15 @@ export default function TableBar({
           </div>
         </div>
 
-        {/* 右侧：热量 + 去清单 */}
+        {/* 右侧：热量 + 清空 + 去清单 */}
         <div className="flex shrink-0 items-center gap-2.5">
           <span
             title={`蛋白质 ${proteinTotal}g · 碳水 ${carbsTotal}g · 脂肪 ${fatTotal}g`}
-            className="text-xs font-bold text-slate-600 whitespace-nowrap font-display hidden md:inline"
+            className="hidden whitespace-nowrap text-xs font-semibold text-mist tabular-nums md:inline"
           >
-            🔥 <strong className="font-black text-slate-900">{kcalTotal}</strong> kcal
-            <span className="ml-1 text-[10px] font-semibold text-slate-400">
-              (P:{proteinTotal}g C:{carbsTotal}g F:{fatTotal}g)
+            <strong className="text-[13px] font-bold text-snow">{kcalTotal}</strong> kcal
+            <span className="ml-1.5 text-[10.5px]">
+              P {proteinTotal}g · C {carbsTotal}g · F {fatTotal}g
             </span>
           </span>
 
@@ -90,7 +85,7 @@ export default function TableBar({
             type="button"
             onClick={onClear}
             title="清空餐桌"
-            className="text-xs font-semibold text-slate-400 hover:text-rose-500 transition"
+            className="cursor-pointer text-xs font-semibold text-mist transition-colors hover:text-tangerine"
           >
             清空
           </button>
@@ -99,7 +94,7 @@ export default function TableBar({
             <button
               type="button"
               onClick={() => onNavigate('table')}
-              className="jelly-btn px-4 py-1.5 text-xs font-bold whitespace-nowrap cursor-pointer"
+              className="min-h-[34px] cursor-pointer whitespace-nowrap rounded-[10px] bg-grape px-3.5 text-xs font-bold text-white transition-colors hover:bg-berry"
             >
               去清单 →
             </button>

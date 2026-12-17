@@ -90,44 +90,43 @@ export default function AnnouncementModal() {
         aria-modal="true"
         aria-label="站点公告"
         tabIndex={-1}
-        className={`glass-card relative w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-ink-2/80 shadow-2xl shadow-black/60 transition-all duration-300 focus:outline-none ${
+        className={`relative w-full max-w-md overflow-hidden rounded-[20px] border border-line bg-surface shadow-[0_20px_50px_rgba(20,24,21,0.18)] transition-all duration-300 focus:outline-none ${
           closing
             ? 'scale-95 translate-y-4 opacity-0'
             : 'scale-100 translate-y-0 opacity-100 animate-modal-in'
         }`}
       >
-        {/* 顶部渐变横幅 */}
-        <div className="relative flex h-28 items-center justify-center bg-gradient-to-br from-grape via-berry to-tangerine">
-          <span aria-hidden="true" className="absolute inset-0 bg-ink/30" />
-          <span aria-hidden="true" className="relative text-5xl drop-shadow-xl">📢</span>
+        {/* 顶部标题栏 */}
+        <div className="flex items-center justify-between border-b border-line bg-accent-soft px-5 py-3">
+          <span className="text-[11px] font-bold tracking-[0.14em] text-grape">站点公告</span>
           <button
             onClick={close}
             aria-label="关闭公告"
-            className="absolute right-3 top-3 grid size-8 place-items-center rounded-full bg-black/30 text-lg text-snow/80 transition-colors hover:bg-grape/30 hover:text-snow"
+            className="grid size-8 cursor-pointer place-items-center rounded-[10px] text-lg leading-none text-mist transition-colors hover:bg-surface hover:text-snow"
           >
             ×
           </button>
         </div>
 
         <div className="space-y-4 p-6">
-          <h2 className="text-xl font-black">欢迎来到每日食光 🍱</h2>
+          <h2 className="text-xl font-extrabold tracking-tight text-snow">欢迎来到每日食光</h2>
           <div className="space-y-2 text-sm leading-relaxed text-mist">
             <p>
               本站收录 <span className="font-semibold text-snow">1500 道</span>
               家常菜与健康食谱，减脂 / 增肌 / 维持 / 营养四大分类，每道菜的热量、营养与做法都替你算好了。
             </p>
             <ul className="list-inside list-disc space-y-1">
-              <li>🎯 健康目标：一键生成智能三餐搭配</li>
-              <li>🧧 年夜饭生成器：随机配出一桌年夜饭</li>
-              <li>🛒 家庭餐桌：多菜汇总 + 一键购物清单</li>
+              <li>健康目标：一键生成智能三餐搭配</li>
+              <li>家宴聚餐：按人数与菜系配一桌宴席</li>
+              <li>我的餐桌：多菜汇总 + 自动合并购物清单</li>
             </ul>
           </div>
 
           {/* 创作不易提示条：柔和清爽低饱和底色 + 深色高对比文字，绝不刺眼 */}
-          <div className="rounded-2xl border border-slate-200/90 bg-slate-100/80 px-4 py-3 text-xs leading-relaxed text-slate-700 shadow-2xs">
+          <div className="rounded-[12px] border border-line bg-surface-2 px-4 py-3 text-xs leading-relaxed text-mist">
             <span>创作不易，如果对你有帮助，可以帮忙 </span>
-            <span className="font-extrabold text-slate-900 underline decoration-amber-400 decoration-2 underline-offset-2">star</span>
-            <span> 一下，谢谢！⭐</span>
+            <span className="font-bold text-grape underline decoration-grape/40 decoration-2 underline-offset-2">star</span>
+            <span> 一下，谢谢。</span>
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:justify-between sm:gap-3">
@@ -135,13 +134,13 @@ export default function AnnouncementModal() {
               href={GITHUB_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-500/20 transition-all hover:scale-[1.02] hover:brightness-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-grape px-4 text-sm font-bold text-white transition-colors hover:bg-berry focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grape focus-visible:ring-offset-2"
             >
-              ⭐ 去 GitHub 点个 Star
+              去 GitHub 点个 Star
             </a>
             <button
               onClick={close}
-              className="rounded-full border border-slate-200/90 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-100/80 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+              className="min-h-[42px] cursor-pointer rounded-xl border border-line bg-surface px-5 text-sm font-semibold text-snow transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grape focus-visible:ring-offset-2"
             >
               我知道了
             </button>
@@ -151,9 +150,9 @@ export default function AnnouncementModal() {
           <button
             type="button"
             onClick={() => setShowSponsor(true)}
-            className="w-full rounded-full border border-amber-400/30 bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-sm font-extrabold text-white shadow-md shadow-amber-500/25 transition-all hover:scale-[1.02] hover:brightness-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer"
+            className="min-h-[42px] w-full cursor-pointer rounded-xl border border-line bg-accent-soft px-4 text-sm font-bold text-grape transition-colors hover:border-grape hover:bg-[#dcebe4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grape focus-visible:ring-offset-2"
           >
-            🧋 请作者喝杯奶茶 · 微信 / 支付宝
+            请作者喝杯奶茶 · 微信 / 支付宝
           </button>
         </div>
       </div>

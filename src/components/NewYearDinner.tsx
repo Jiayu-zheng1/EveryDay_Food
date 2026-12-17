@@ -234,15 +234,14 @@ export default function NewYearDinner({ meals, cuisineFilter, onAddAll, onOpen }
   // 无候选菜（数据未加载或全库为空）时显示空态
   if (meals.length === 0) {
     return (
-      <section id="newyear" className="scroll-mt-24 px-5 py-16">
-        <div className="mx-auto max-w-6xl">
+      <section id="newyear" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-10 sm:px-6">
+        <div>
           <Reveal>
-            <h1 className="text-2xl font-black sm:text-3xl">🧧 年夜饭</h1>
-            <p className="mt-2 text-sm text-mist">一桌团圆饭，从选菜到上桌都替你配好</p>
+            <h1 className="text-2xl font-extrabold tracking-[-0.015em] text-snow sm:text-[28px]">家宴聚餐</h1>
+            <p className="mt-1 text-[13px] text-mist">一桌团圆饭，从选菜到上桌都替你配好</p>
           </Reveal>
-          <div className="mt-10 flex flex-col items-center gap-4 rounded-2xl border border-white/5 bg-ink-2 px-6 py-16 text-center">
-            <span aria-hidden="true" className="text-4xl">🧧</span>
-            <p className="text-mist">菜谱加载中，稍等片刻就能配一桌年夜饭…</p>
+          <div className="mt-6 flex flex-col items-center gap-4 rounded-[20px] border border-line bg-surface px-6 py-14 text-center">
+            <p className="text-[13px] text-mist">菜谱加载中，稍等片刻就能配一桌宴席…</p>
           </div>
         </div>
       </section>
@@ -255,25 +254,25 @@ export default function NewYearDinner({ meals, cuisineFilter, onAddAll, onOpen }
   )
 
   return (
-    <section id="newyear" className="scroll-mt-24 px-5 py-16">
-      <div className="mx-auto max-w-6xl">
+    <section id="newyear" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-10 sm:px-6">
+      <div>
         {/* 标题区：标题 + 规格切换 + 整桌重抽按钮 */}
         <Reveal>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="flex items-center gap-2 text-2xl font-black sm:text-3xl">
-                <span>🏮 家宴聚餐</span>
-                <span className="rounded-full border border-grape/40 bg-grape/10 px-2.5 py-0.5 text-xs font-semibold text-grape">
+              <h1 className="flex flex-wrap items-center gap-2 text-2xl font-extrabold tracking-[-0.015em] text-snow sm:text-[28px]">
+                <span>家宴聚餐</span>
+                <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-bold text-grape">
                   含年夜饭
                 </span>
               </h1>
-              <p className="mt-2 text-sm text-mist">{currentConfig.subtitle}</p>
+              <p className="mt-1 text-[13px] text-mist">{currentConfig.subtitle}</p>
             </div>
             <button
               onClick={() => setRollVersion((v) => v + 1)}
-              className="rounded-full border border-white/10 bg-white/5 px-5 py-2 text-sm font-semibold text-mist backdrop-blur transition-all duration-300 hover:border-grape/40 hover:text-snow active:scale-95"
+              className="inline-flex min-h-[40px] cursor-pointer items-center rounded-xl border border-line bg-surface px-4 text-[13px] font-semibold text-snow/80 transition-colors hover:border-grape hover:bg-accent-soft hover:text-grape"
             >
-              🎲 换一桌
+              换一桌
             </button>
           </div>
 
@@ -418,7 +417,7 @@ export default function NewYearDinner({ meals, cuisineFilter, onAddAll, onOpen }
 
         {/* 底部汇总：热量 / 蛋白 / 碳水 / 脂肪 分列 + 加入我的餐桌 */}
         <Reveal delay={120}>
-          <div className="mt-8 flex flex-col items-center justify-between gap-5 rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur sm:flex-row">
+          <div className="mt-8 flex flex-col items-center justify-between gap-5 rounded-[18px] border border-line bg-surface-2 p-5 sm:flex-row sm:p-6">
             <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3">
               <div className="text-center sm:text-left">
                 <p className="text-[11px] text-mist">合计热量</p>
@@ -443,9 +442,9 @@ export default function NewYearDinner({ meals, cuisineFilter, onAddAll, onOpen }
             <button
               onClick={() => onAddAll(table.map((item) => item.meal))}
               disabled={table.length === 0}
-              className="shrink-0 rounded-full bg-gradient-brand px-8 py-3 text-sm font-bold text-white shadow-lg shadow-grape/25 transition-all duration-300 hover:shadow-grape/40 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-[42px] shrink-0 cursor-pointer rounded-xl bg-grape px-6 text-sm font-bold text-white transition-colors hover:bg-berry disabled:cursor-not-allowed disabled:opacity-50"
             >
-              🍽️ 加入我的餐桌（{table.length} 道）
+              加入我的餐桌（{table.length} 道）
             </button>
           </div>
         </Reveal>

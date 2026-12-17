@@ -105,12 +105,14 @@ export default function GoalsModule({
   )
 
   return (
-    <section id="goals" className="scroll-mt-24 px-5 py-16">
-      <div className="mx-auto max-w-6xl">
+    <section id="goals" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-10 sm:px-6">
+      <div>
         <Reveal>
-          <h1 className="text-2xl font-black sm:text-3xl">🎯 健康目标</h1>
-          <p className="mt-2 text-sm text-mist">
-            算清每日热量与三大营养素，再按目标挑选专属菜谱——让每一餐都朝着目标前进
+          <h1 className="text-2xl font-extrabold tracking-[-0.015em] text-snow sm:text-[28px]">
+            健康目标
+          </h1>
+          <p className="mt-1 text-[13px] text-mist">
+            算清每日热量与三大营养素，再按目标挑选专属菜谱，让每一餐都朝着目标前进
           </p>
         </Reveal>
 
@@ -134,14 +136,10 @@ export default function GoalsModule({
         {/* 智能搭配结果区：生成后直接展示在本页下方（三餐卡 + 全天合计） */}
         {hasSmartPlan && smartPlan && (
           <Reveal delay={100}>
-            <h2 className="mt-4 flex items-center gap-2.5 text-2xl font-black sm:text-3xl">
-              <span
-                aria-hidden="true"
-                className="inline-block h-5 w-1.5 rounded-full bg-gradient-to-b from-tangerine to-grape"
-              />
-              🥗 智能搭配三餐
+            <h2 className="mt-8 text-2xl font-extrabold tracking-[-0.015em] text-snow sm:text-[28px]">
+              智能搭配三餐
             </h2>
-            <p className="mt-2 text-sm text-mist">根据你的热量目标生成，每餐 2-3 道菜凑近目标热量</p>
+            <p className="mt-1 text-[13px] text-mist">根据你的热量目标生成，每餐 2-3 道菜凑近目标热量</p>
             <DailyPlan
               plan={smartPlan}
               loading={false}
@@ -157,16 +155,12 @@ export default function GoalsModule({
 
         {/* 目标菜谱浏览：四张目标卡即分类选择器，点卡切换下方网格 */}
         <Reveal delay={100}>
-          <h2 className="mt-4 flex items-center gap-2.5 text-2xl font-black sm:text-3xl">
-            <span
-              aria-hidden="true"
-              className="inline-block h-5 w-1.5 rounded-full bg-gradient-to-b from-tangerine to-grape"
-            />
+          <h2 className="mt-8 text-2xl font-extrabold tracking-[-0.015em] text-snow sm:text-[28px]">
             目标菜谱
           </h2>
-          <p className="mt-2 text-sm text-mist">选择你的健康目标，浏览对应分类的专属菜谱</p>
+          <p className="mt-1 text-[13px] text-mist">选择你的健康目标，浏览对应分类的专属菜谱</p>
 
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {GOAL_CATEGORIES.map((key) => {
               const meta = categoryMeta[key]
               const count = categoryCounts[key] ?? 0
@@ -177,22 +171,25 @@ export default function GoalsModule({
                   type="button"
                   onClick={() => setGoalCategory(key)}
                   aria-pressed={isActive}
-                  className={`group relative overflow-hidden rounded-2xl border bg-gradient-to-br ${meta.gradient} p-4 text-left transition-all duration-300 hover:scale-[1.02] active:scale-95 ${
+                  className={`flex cursor-pointer flex-col items-start gap-2 rounded-[16px] border p-4 text-left transition-colors ${
                     isActive
-                      ? 'border-grape/60 shadow-lg shadow-grape/25'
-                      : 'border-white/10 hover:border-grape/40'
+                      ? 'border-grape bg-accent-soft'
+                      : 'border-line bg-surface hover:border-line-strong hover:bg-surface-2'
                   }`}
                 >
-                  {/* 玻璃蒙层：压暗渐变，与卡片网格同一观感 */}
-                  <span aria-hidden="true" className="absolute inset-0 bg-ink/30" />
-                  <span className="relative block text-3xl drop-shadow-lg transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
-                    {meta.emoji}
+                  <span className="flex w-full items-center justify-between gap-2">
+                    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold ${meta.chip}`}>
+                      {meta.label}
+                    </span>
+                    <span aria-hidden="true" className="text-xl leading-none">
+                      {meta.emoji}
+                    </span>
                   </span>
-                  <span className="relative mt-2 block text-sm font-bold text-snow">{meta.label}</span>
-                  <span
-                    className={`relative mt-1.5 inline-block rounded-full border px-2 py-0.5 text-xs ${meta.chip}`}
-                  >
-                    {count} 道
+                  <span className={`text-[13px] font-bold tabular-nums ${isActive ? 'text-grape' : 'text-snow'}`}>
+                    {count} 道菜谱
+                  </span>
+                  <span className={`text-[11.5px] ${isActive ? 'text-grape/80' : 'text-mist'}`}>
+                    {isActive ? '当前查看' : '点击切换'}
                   </span>
                 </button>
               )
@@ -203,15 +200,15 @@ export default function GoalsModule({
         {/* 目标分类菜谱网格：复用 MealCard（点击打开详情弹窗 / 加入餐桌），样式与菜谱库一致 */}
         {meals.length === 0 ? (
           /* 数据加载中：占位骨架（useMeals 异步拉取，与菜谱库一致的加载态） */
-          <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="h-64 animate-pulse rounded-2xl border border-white/5 bg-ink-2" />
+              <div key={i} className="h-56 animate-pulse rounded-[20px] border border-line bg-surface" />
             ))}
           </div>
         ) : (
           <div
             key={goalCategory}
-            className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+            className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
           >
             {goalMeals.map((meal, i) => (
               <Reveal key={meal.id} delay={(i % 6) * 60}>

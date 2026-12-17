@@ -1,16 +1,16 @@
-import Reveal from './Reveal'
 import type { Category, CategoryMeta, Meal, MealType, PlanSlot } from '../types'
+
 /** 今日三餐搭配（结果区）的 props */
 interface DailyPlanProps {
   plan: PlanSlot[]
   /** 数据加载中（全量食谱未就绪） */
   loading: boolean
-  /** 人口数：分量按每多一人每道菜 +200g 线性换算；kcal 仍按 × people 换算 */
+  /** 人数：分量按每多一人每道菜 +200g 线性换算；kcal 按 × people 换算 */
   people: number
   /** 全天合计热量（单份，1 人份原始值） */
   totalKcal: number
   categoryMeta: Record<Category, CategoryMeta>
-  /** 可选：点击某道菜打开做法详情弹窗（不传则行不可点击，保持原行为） */
+  /** 可选：点击某道菜打开做法详情弹窗 */
   onOpen?: (meal: Meal) => void
   /** 可选：每道菜旁的「加入餐桌」按钮（不传则不渲染） */
   onAdd?: (meal: Meal) => void
@@ -19,19 +19,16 @@ interface DailyPlanProps {
   onReplaceDish?: (slot: MealType, mealId: string) => void
 }
 
-const SLOT_ICONS: Record<PlanSlot['slot'], string> = { 早餐: '🌅', 午餐: '☀️', 晚餐: '🌙' }
-const SLOT_BADGES: Record<PlanSlot['slot'], string> = {
-  早餐: 'bg-blue-50 text-blue-600 border border-blue-200/60',
-  午餐: 'bg-indigo-50 text-indigo-600 border border-indigo-200/60',
-  晚餐: 'bg-rose-50 text-rose-600 border border-rose-200/60',
+const MEAL_TYPE_OF_SLOT: Record<PlanSlot['slot'], MealType> = {
+  早餐: 'breakfast',
+  午餐: 'lunch',
+  晚餐: 'dinner',
 }
+
 /**
- * 今日三餐搭配（结果区）：早餐 / 午餐 / 晚餐三餐卡 + 全天合计热量
- * 纯展示组件：搭配数据与回调全部来自 props（生成逻辑在 useDailyPlanner hook）
- * 人口数换算：每道菜分量 = servingSize.amount + (people - 1) × 200g（每多一人 +200g，线性增量）；
- * 餐卡小计与全天合计 = 单份 kcal × people，
- * 保留单份原始 kcal 标注（people > 1 时以「（单份 N kcal）」小字展示）
- * 每道菜可点开做法详情（onOpen），可一键加入餐桌（onAdd，已加入显示 ✓）
+ * 今日三餐搭配（结果区）：早餐 / 午餐 / 晚餐三张现代卡片 + 全天合计条
+ * 人口数换算：每道菜分量 = servingSize.amount + (people - 1) × 200g；
+ * 餐卡小计与全天合计 = 单份 kcal × people，单人份时隐藏换算说明
  */
 export default function DailyPlan({
   plan,
@@ -51,83 +48,101 @@ export default function DailyPlan({
     return people > 1 ? `${people} 人份 · 每份 ${amount}${unit}` : `每份 ${amount}${unit}`
   }
 
+  // 全天三大营养素合计（单份；展示时按 people 换算）
+  const macroTotal = plan.reduce(
+    (acc, item) => {
+      for (const meal of item.meals) {
+        acc.protein += meal.nutrition.protein
+        acc.carbs += meal.nutrition.carbs
+        acc.fat += meal.nutrition.fat
+      }
+      return acc
+    },
+    { protein: 0, carbs: 0, fat: 0 }
+  )
+
   return (
     <>
-      {/* 三顿饭：key 随搭配变化，换一批时重播错峰入场动画 */}
+      {/* 三顿饭：key 随搭配变化，换一批时重新挂载 */}
       <div
         key={plan.map((item) => item.meals.map((m) => m.id).join('-')).join('|') || 'loading'}
-        className="mt-6 grid gap-4 md:grid-cols-3"
+        className="mt-5 grid items-start gap-4 md:grid-cols-3"
       >
         {loading
           ? [0, 1, 2].map((i) => (
-              <div key={i} className="h-44 animate-pulse rounded-2xl border border-white/8 bg-white/5" />
+              <div key={i} className="h-48 animate-pulse rounded-[20px] border border-line bg-surface" />
             ))
-          : plan.map((item, i) => {
+          : plan.map((item) => {
               // 该餐小计（单份，所有菜原始 kcal 求和）
               const subtotal = item.meals.reduce((s, m) => s + m.kcal, 0)
               const first = item.meals[0]
               const meta = first ? categoryMeta[first.category] : null
               return (
-                <div
-                  key={item.slot}
-                  style={{ animationDelay: `${i * 90}ms` }}
-                  className="liquid-card p-5 sm:p-6 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1"
-                >
-                  {/* 顶部：餐次 + 分类徽章 */}
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <span className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-                      <span>{SLOT_ICONS[item.slot]}</span>
-                      <span>{item.slot}</span>
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${SLOT_BADGES[item.slot]}`}>
-                        {subtotal * people} kcal
-                      </span>
+                <article key={item.slot} className="glass-card flex flex-col p-5">
+                  {/* 顶部：餐次 + 本餐热量 */}
+                  <div className="flex items-center justify-between gap-2 border-b border-line pb-3">
+                    <h3 className="flex items-baseline gap-2 text-[16px] font-extrabold text-snow">
+                      {item.slot}
                       {meta && (
-                        <span className={`rounded-full border px-2 py-0.5 text-xs ${meta.chip}`}>
+                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10.5px] font-bold ${meta.chip}`}>
                           {meta.label}
                         </span>
                       )}
-                    </div>
+                    </h3>
+                    <span className="shrink-0 text-[12.5px] text-mist tabular-nums">
+                      <b className="text-[15px] font-bold text-snow">{subtotal * people}</b> kcal
+                    </span>
                   </div>
 
-                  {/* 该餐的多道菜：每道菜一行（份量换算 + 原始 kcal + 加入餐桌），点击打开做法详情 */}
+                  {/* 该餐的多道菜 */}
                   {item.meals.length === 0 ? (
                     <p className="mt-3 text-xs text-mist">该餐暂无匹配菜谱，试试调整筛选或换一批</p>
                   ) : (
-                    <ul className="mt-3 space-y-2.5">
+                    <ul className="flex-1">
                       {item.meals.map((meal) => {
                         const added = addedIds?.has(meal.id) ?? false
                         return (
                           <li
                             key={meal.id}
-                            className={`relative flex items-center gap-3 rounded-2xl p-2.5 bg-white/70 border border-white/90 shadow-xs transition-colors duration-200 hover:bg-white ${
+                            className={`relative border-b border-surface-2 py-3 last:border-b-0 ${
                               onOpen ? 'cursor-pointer' : ''
                             }`}
                           >
-                            {/* 拉伸按钮：覆盖整行 */}
+                            {/* 拉伸按钮：覆盖整行打开做法详情 */}
                             {onOpen && (
                               <button
                                 type="button"
                                 aria-label={`查看做法：${meal.name}`}
                                 onClick={() => onOpen(meal)}
-                                className="absolute inset-0 z-[1] cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
+                                className="absolute inset-0 z-[1] cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-grape"
                               />
                             )}
-                            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-slate-100/90 text-2xl shadow-inner">
-                              {meal.emoji}
-                            </span>
-                            <span className="min-w-0 flex-1">
-                              <span className="block truncate text-xs sm:text-sm font-bold text-slate-900">
-                                {meal.name}
+
+                            <div className="flex items-baseline justify-between gap-3">
+                              <span className="flex min-w-0 items-center gap-2">
+                                <span aria-hidden="true" className="shrink-0 text-lg leading-none">
+                                  {meal.emoji}
+                                </span>
+                                <span className="truncate text-[15px] font-bold leading-snug text-snow">
+                                  {meal.name}
+                                </span>
                               </span>
-                              <span className="block text-[11px] text-slate-400 mt-0.5">{portionLabel(meal)}</span>
-                            </span>
-                            <span className="shrink-0 text-xs font-black text-slate-800 font-display">
-                              {meal.kcal} kcal
-                            </span>
-                            <div className="relative z-10 flex items-center gap-1.5 ml-1">
-                              {/* 单道换菜 */}
+                              <span className="shrink-0 text-[13px] font-bold text-snow tabular-nums">
+                                {meal.kcal}
+                                <small className="ml-0.5 text-[10.5px] font-medium text-mist">kcal</small>
+                              </span>
+                            </div>
+
+                            <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 pl-7 text-[11.5px] text-mist tabular-nums">
+                              <span>{portionLabel(meal)}</span>
+                              <span aria-hidden="true">·</span>
+                              <span>
+                                P {meal.nutrition.protein} · C {meal.nutrition.carbs} · F{' '}
+                                {meal.nutrition.fat}
+                              </span>
+                            </div>
+
+                            <div className="relative z-10 mt-2 flex items-center gap-1.5 pl-7">
                               {onReplaceDish && (
                                 <button
                                   type="button"
@@ -135,31 +150,29 @@ export default function DailyPlan({
                                   title="单道换菜"
                                   onClick={(e) => {
                                     e.stopPropagation()
-                                    const mealType: MealType =
-                                      item.slot === '早餐' ? 'breakfast' : item.slot === '午餐' ? 'lunch' : 'dinner'
-                                    onReplaceDish(mealType, meal.id)
+                                    onReplaceDish(MEAL_TYPE_OF_SLOT[item.slot], meal.id)
                                   }}
-                                  className="grid size-7 shrink-0 place-items-center rounded-full border border-slate-200 bg-white text-xs text-slate-500 transition-all hover:border-blue-400 hover:text-blue-600 active:scale-90 shadow-xs cursor-pointer"
+                                  className="cursor-pointer rounded-lg border border-line bg-surface px-2.5 py-1 text-[11.5px] font-semibold text-snow/70 transition-colors hover:border-grape hover:bg-accent-soft hover:text-grape"
                                 >
-                                  🔄
+                                  换一道
                                 </button>
                               )}
-                              {/* 加入餐桌 */}
                               {onAdd && (
                                 <button
                                   type="button"
                                   aria-label={added ? `已加入餐桌：${meal.name}` : `加入餐桌：${meal.name}`}
+                                  aria-pressed={added}
                                   onClick={(e) => {
                                     e.stopPropagation()
                                     onAdd(meal)
                                   }}
-                                  className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-black transition-all active:scale-90 shadow-xs cursor-pointer ${
+                                  className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11.5px] font-bold transition-colors ${
                                     added
-                                      ? 'bg-emerald-500 text-white'
-                                      : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-900 hover:text-white'
+                                      ? 'bg-grape text-white'
+                                      : 'border border-line bg-surface text-snow/70 hover:border-grape hover:bg-accent-soft hover:text-grape'
                                   }`}
                                 >
-                                  {added ? '✓' : '+'}
+                                  {added ? '已加入 ✓' : '加入餐桌 +'}
                                 </button>
                               )}
                             </div>
@@ -169,48 +182,55 @@ export default function DailyPlan({
                     </ul>
                   )}
 
-                  {/* 该餐小计（按人份换算，保留单份标注） */}
-                  <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs text-slate-400">
+                  {/* 该餐小计 */}
+                  <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3 text-[11.5px] text-mist">
                     <span>小计</span>
-                    <span className="font-extrabold text-slate-800">
+                    <span className="font-bold text-snow tabular-nums">
                       {subtotal * people} kcal
                       {people > 1 && (
-                        <span className="ml-1 text-[11px] font-normal text-slate-400">（单份 {subtotal} kcal）</span>
+                        <span className="ml-1 font-normal text-mist">（单份 {subtotal} kcal）</span>
                       )}
                     </span>
                   </div>
-                </div>
+                </article>
               )
             })}
       </div>
 
-      {/* 全天合计热量 */}
-      <Reveal delay={150}>
-        <div className="liquid-card !rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 mt-6">
-          <div className="flex items-center gap-3 text-xs text-slate-600 font-bold">
-            <span>今日三餐全天合计（{people} 人份）：</span>
-            <strong className="text-xl sm:text-2xl font-black text-slate-900 font-display">
-              {loading ? '--' : totalKcal * people} <span className="text-xs text-slate-400 font-normal">kcal</span>
-            </strong>
-            {people > 1 && (
-              <span className="text-[11px] font-normal text-slate-400">
-                （单份 {totalKcal} kcal）
-              </span>
-            )}
-          </div>
-          {onAdd && (
-            <button
-              type="button"
-              onClick={() => {
-                plan.forEach((item) => item.meals.forEach((m) => onAdd(m)))
-              }}
-              className="jelly-pill px-4 py-2 text-xs font-bold text-blue-600 hover:text-blue-700 hover:bg-blue-50/80 transition active:scale-95 cursor-pointer"
-            >
-              一键将三餐全部打包加入餐桌 →
-            </button>
+      {/* 全天合计条 */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-line bg-surface-2 px-5 py-3.5">
+        <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-[12.5px] text-mist">
+          <span>
+            全天合计（{people} 人份）
+            <b className="ml-2 text-[20px] font-extrabold text-snow tabular-nums">
+              {loading ? '--' : totalKcal * people}
+            </b>
+            <span className="ml-1 text-[11.5px]">kcal</span>
+          </span>
+          {people > 1 && (
+            <span className="text-[11.5px]">
+              单份 {totalKcal} kcal · 每道菜每多 1 人 +200g
+            </span>
+          )}
+          {!loading && plan.length > 0 && (
+            <span className="text-[11.5px] tabular-nums">
+              蛋白 {macroTotal.protein * people} g · 碳水 {macroTotal.carbs * people} g · 脂肪{' '}
+              {macroTotal.fat * people} g
+            </span>
           )}
         </div>
-      </Reveal>
+        {onAdd && (
+          <button
+            type="button"
+            onClick={() => {
+              plan.forEach((item) => item.meals.forEach((m) => onAdd(m)))
+            }}
+            className="min-h-[36px] cursor-pointer rounded-[10px] border border-line bg-surface px-3.5 text-xs font-bold text-snow transition-colors hover:border-grape hover:bg-accent-soft hover:text-grape"
+          >
+            一键将三餐全部加入餐桌 →
+          </button>
+        )}
+      </div>
     </>
   )
 }

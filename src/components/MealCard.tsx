@@ -1,4 +1,3 @@
-import useTilt from '../hooks/useTilt'
 import type { Category, CategoryMeta, Meal } from '../types'
 
 /** 食物卡片的 props */
@@ -12,9 +11,9 @@ interface MealCardProps {
 }
 
 /**
- * 食物卡片：emoji 渐变底 + 名称 / 分类标签 / 每份大卡 / 一句话简介
- * 玻璃拟态卡片 + 鼠标 3D 倾斜，hover 上浮发光，点击打开详情弹窗
- * 纯展示组件：食物数据与分类元信息来自 props
+ * 食物卡片：现代白底细边圆角卡
+ * 顶部为分类徽章与热量，中部菜名与简介，底部三大营养素浅面分栏 + 加入餐桌
+ * 打开详情按钮以拉伸层覆盖全卡，与「加入餐桌」按钮互为兄弟节点，避免嵌套交互
  */
 export default function MealCard({
   meal,
@@ -24,80 +23,70 @@ export default function MealCard({
   added = false,
 }: MealCardProps) {
   const meta = categoryMeta[meal.category]
-  const { tiltRef, tiltHandlers } = useTilt<HTMLDivElement>()
   return (
-    /* 外层用 div 承载 3D 倾斜与 hover 效果；打开详情的按钮是覆盖全卡的拉伸链接
-       （absolute inset-0，与「加入餐桌」按钮互为兄弟节点），
-       避免 button 内嵌 button / role=button 的嵌套交互违规（axe nested-interactive） */
-    <div
-      ref={tiltRef}
-      {...tiltHandlers}
-      style={{
-        // 3D 倾斜：--rx/--ry/--ty 由 useTilt 写入；hover 上浮复用 --ty（替代原 translate-y）
-        transform:
-          'perspective(700px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) translateY(var(--ty,0))',
-        transition: 'transform 0.25s ease, border-color 0.3s ease, box-shadow 0.3s ease',
-      }}
-      className="group liquid-card relative flex w-full flex-col overflow-hidden text-left hover:shadow-xl hover:[--ty:-4px]"
-    >
+    <div className="group glass-card relative flex h-full w-full flex-col gap-3 p-5 text-left">
       {/* 拉伸链接：透明按钮覆盖全卡 */}
       <button
         type="button"
         onClick={() => onOpen(meal)}
         aria-label={`查看食谱：${meal.name}`}
-        className="absolute inset-0 z-10 cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
+        className="absolute inset-0 z-10 cursor-pointer rounded-[20px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-grape"
       />
 
-      {/* 顶部高光微反光条 */}
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-10 h-0.5 overflow-hidden">
-        <span className="light-sweep block h-full w-1/3 bg-gradient-to-r from-transparent via-blue-400 to-transparent" />
-      </span>
-
-      {/* emoji 渐变马卡龙色块 */}
-      <div className={`relative flex h-36 items-center justify-center bg-gradient-to-br ${meta.gradient}`}>
-        <span className="relative text-6xl drop-shadow-sm transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
-          {meal.emoji}
-        </span>
-        <span
-          className={`absolute right-3 top-3 rounded-full border px-2.5 py-0.5 text-xs font-bold shadow-2xs ${meta.chip}`}
-        >
+      <div className="flex items-center justify-between gap-2">
+        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold ${meta.chip}`}>
           {meta.label}
         </span>
-        {/* 加入餐桌按钮 */}
-        {onAdd && (
-          <button
-            type="button"
-            aria-label={added ? `已加入餐桌：${meal.name}` : `加入餐桌：${meal.name}`}
-            onClick={() => onAdd(meal)}
-            className={`absolute right-3 top-12 z-20 flex size-8 cursor-pointer items-center justify-center rounded-full text-base font-bold shadow-md transition-all duration-200 hover:scale-110 active:scale-90 focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 ${
-              added ? 'bg-emerald-500 text-white' : 'bg-slate-900 text-white hover:bg-slate-800'
-            }`}
-          >
-            {added ? '✓' : '+'}
-          </button>
-        )}
+        <span className="shrink-0 text-sm font-bold text-snow tabular-nums">
+          {meal.kcal}
+          <small className="ml-0.5 text-[11px] font-medium text-mist">kcal</small>
+        </span>
       </div>
 
-      <div className="flex flex-1 flex-col justify-between p-4">
-        <div>
-          <div className="flex items-start justify-between gap-2">
-            <h2 className="text-base font-extrabold leading-snug text-slate-900 group-hover:text-blue-600 transition">
-              {meal.name}
-            </h2>
-            <span className="shrink-0 rounded-full border border-slate-200/80 bg-white/90 px-2.5 py-0.5 text-xs font-black text-slate-800 shadow-2xs font-display">
-              {meal.kcal} kcal
-            </span>
-          </div>
-          <p className="line-clamp-2 mt-1 text-xs leading-relaxed text-slate-500">{meal.desc}</p>
-        </div>
-
-        {/* 营养素紧凑小标 */}
-        <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2 text-[11px] font-bold text-slate-400 font-display">
-          <span>P: <strong className="text-slate-600">{meal.nutrition.protein}g</strong></span>
-          <span>C: <strong className="text-slate-600">{meal.nutrition.carbs}g</strong></span>
-          <span>F: <strong className="text-slate-600">{meal.nutrition.fat}g</strong></span>
-        </div>
+      <div>
+        <h2 className="flex items-start gap-2 text-[17px] font-bold leading-snug text-snow transition-colors group-hover:text-grape">
+          <span aria-hidden="true" className="shrink-0 text-lg leading-6">
+            {meal.emoji}
+          </span>
+          <span>{meal.name}</span>
+        </h2>
+        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-mist">{meal.desc}</p>
       </div>
+
+      {/* 营养素紧凑分栏 */}
+      <div className="mt-auto grid grid-cols-3 gap-1.5 rounded-[10px] bg-surface-2 px-3 py-2 text-[11px] text-mist">
+        <span>
+          蛋白
+          <b className="block text-[13px] font-bold text-snow tabular-nums">{meal.nutrition.protein} g</b>
+        </span>
+        <span>
+          碳水
+          <b className="block text-[13px] font-bold text-snow tabular-nums">{meal.nutrition.carbs} g</b>
+        </span>
+        <span>
+          脂肪
+          <b className="block text-[13px] font-bold text-snow tabular-nums">{meal.nutrition.fat} g</b>
+        </span>
+      </div>
+
+      {onAdd && (
+        <button
+          type="button"
+          aria-label={added ? `已加入餐桌：${meal.name}` : `加入餐桌：${meal.name}`}
+          aria-pressed={added}
+          onClick={(e) => {
+            e.stopPropagation()
+            onAdd(meal)
+          }}
+          className={`relative z-20 min-h-[38px] w-full cursor-pointer rounded-[10px] border text-xs font-bold transition-colors ${
+            added
+              ? 'border-grape bg-grape text-white'
+              : 'border-line bg-surface text-snow/80 hover:border-grape hover:bg-accent-soft hover:text-grape'
+          }`}
+        >
+          {added ? '已加入餐桌 ✓' : '加入餐桌'}
+        </button>
+      )}
     </div>
   )
 }

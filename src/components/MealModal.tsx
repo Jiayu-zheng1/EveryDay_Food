@@ -311,9 +311,7 @@ export default function MealModal({
           {/* 食材清单与份量切换 */}
           <section className="mt-6">
             <div className="flex items-center justify-between">
-              <h3 className="flex items-center gap-2 text-sm font-bold text-snow">
-                <span className="text-gradient">🛒</span> 食材清单
-              </h3>
+              <h3 className="flex items-center gap-2 text-sm font-bold text-snow">食材清单</h3>
               {/* 份量切换胶囊 */}
               <div className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 p-0.5 text-xs">
                 {[1, 2, 3, 4].map((s) => (
@@ -346,9 +344,7 @@ export default function MealModal({
           {/* 做法步骤 */}
           <section className="mt-6">
             <div className="flex items-center justify-between">
-              <h3 className="flex items-center gap-2 text-sm font-bold text-snow">
-                <span className="text-gradient">👨‍🍳</span> 做法步骤
-              </h3>
+              <h3 className="flex items-center gap-2 text-sm font-bold text-snow">做法步骤</h3>
               <button
                 type="button"
                 onClick={() => {
@@ -357,7 +353,7 @@ export default function MealModal({
                 }}
                 className="flex items-center gap-1.5 rounded-full border border-grape/40 bg-grape/15 px-3 py-1 text-xs font-bold text-snow transition-all hover:bg-grape/25 active:scale-95"
               >
-                <span>👨‍🍳 专注下厨模式</span>
+                <span>专注下厨模式</span>
                 <span className="text-[10px] text-grape">防息屏</span>
               </button>
             </div>
@@ -375,9 +371,7 @@ export default function MealModal({
 
           {/* 营养构成 */}
           <section className="mt-6">
-            <h3 className="flex items-center gap-2 text-sm font-bold text-snow">
-              <span className="text-gradient">🧪</span> 营养构成
-            </h3>
+            <h3 className="flex items-center gap-2 text-sm font-bold text-snow">营养构成</h3>
             <div className="mt-3 space-y-3 rounded-2xl border border-white/8 bg-ink p-4">
               {NUTRI_ITEMS.map((item) => {
                 const grams = meal.nutrition[item.key] * servings

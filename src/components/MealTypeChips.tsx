@@ -9,9 +9,9 @@ interface MealTypeChipsProps {
 // 餐次筛选选项：全部 + 三餐
 const MEAL_TYPE_CHIPS: Array<{ key: MealTypeFilter; label: string }> = [
   { key: 'all', label: '全部' },
-  { key: 'breakfast', label: '🌅 早餐' },
-  { key: 'lunch', label: '☀️ 午餐' },
-  { key: 'dinner', label: '🌙 晚餐' },
+  { key: 'breakfast', label: '早餐' },
+  { key: 'lunch', label: '午餐' },
+  { key: 'dinner', label: '晚餐' },
 ]
 
 /**
@@ -28,10 +28,10 @@ export default function MealTypeChips({ active, onChange }: MealTypeChipsProps) 
             key={chip.key}
             onClick={() => onChange(chip.key)}
             aria-pressed={isActive}
-            className={`rounded-full px-3 py-1 text-xs font-semibold transition-all duration-300 active:scale-95 ${
+            className={`cursor-pointer rounded-[10px] px-3 py-1.5 text-xs font-semibold transition-colors ${
               isActive
-                ? 'scale-105 bg-gradient-brand text-white shadow-md shadow-grape/20'
-                : 'border border-white/10 bg-white/5 text-mist hover:scale-[1.03] hover:border-grape/40 hover:text-snow'
+                ? 'bg-accent-soft font-bold text-grape'
+                : 'border border-line bg-surface text-mist hover:border-grape/40 hover:text-grape'
             }`}
           >
             {chip.label}

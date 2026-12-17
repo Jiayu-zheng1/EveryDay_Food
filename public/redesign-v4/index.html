@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每日食光 · 现代视觉改版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f5f2;
+    --surface: #ffffff;
+    --surface-2: #f8f9f6;
+    --ink: #141815;
+    --ink-2: #3f4641;
+    --muted: #6c746e;
+    --line: #e4e7e1;
+    --line-strong: #cfd4cc;
+    --accent: #1f6b4f;
+    --accent-strong: #17543e;
+    --accent-soft: #e7f1ec;
+    --amber: #b45309;
+    --amber-soft: #fbf1e4;
+    --shadow-sm: 0 1px 2px rgba(20, 24, 21, .04), 0 1px 3px rgba(20, 24, 21, .04);
+    --shadow-md: 0 6px 18px rgba(20, 24, 21, .07), 0 1px 3px rgba(20, 24, 21, .04);
+    --radius: 20px;
+    --radius-sm: 12px;
+    --sans: "Manrope", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+  a { color: inherit; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .skip { position: absolute; left: 16px; top: -60px; z-index: 99; background: var(--accent); color: #fff; padding: 9px 16px; border-radius: 10px; font-weight: 700; text-decoration: none; }
+  .skip:focus { top: 12px; }
+  .wrap { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- 顶栏 ---------- */
+  .site-header { position: sticky; top: 0; z-index: 30; background: rgba(255, 255, 255, .92); border-bottom: 1px solid var(--line); }
+  .site-header .wrap { display: flex; align-items: center; gap: 24px; height: 66px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
+  .brand-mark { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 17px; line-height: 1; }
+  .brand b { display: block; font-weight: 700; font-size: 17px; letter-spacing: .01em; line-height: 1.2; }
+  .brand small { display: block; font-size: 10px; letter-spacing: .12em; color: var(--muted); font-weight: 600; }
+  .nav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+  .nav a { text-decoration: none; padding: 8px 13px; border-radius: 10px; font-size: 13.5px; font-weight: 600; color: var(--muted); transition: background .18s ease, color .18s ease; }
+  .nav a:hover { color: var(--ink); background: var(--surface-2); }
+  .nav a[aria-current="page"] { color: var(--accent-strong); background: var(--accent-soft); }
+  .header-gh { margin-left: 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); text-decoration: none; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; transition: border-color .18s ease, color .18s ease, background .18s ease; }
+  .header-gh:hover { color: var(--ink); border-color: var(--line-strong); background: var(--surface); }
+
+  main { padding: 44px 0 8px; }
+
+  /* ---------- 首屏 ---------- */
+  .hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); gap: 40px; align-items: start; }
+  .hero h1 { margin: 0; font-weight: 800; font-size: clamp(36px, 4.6vw, 56px); line-height: 1.14; letter-spacing: -.02em; }
+  .hero h1 span { display: block; margin-top: 6px; font-size: .72em; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; color: var(--accent); }
+  .hero-lede { max-width: 54ch; margin: 18px 0 0; color: var(--muted); font-size: 15.5px; line-height: 1.75; }
+  .hero-lede b { color: var(--ink); font-weight: 600; }
+  .hero-facts { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 22px; }
+  .hero-facts span { font-size: 12.5px; color: var(--muted); display: inline-flex; align-items: baseline; gap: 5px; }
+  .hero-facts b { font-weight: 700; font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 0 20px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    font-size: 14px; font-weight: 700; text-decoration: none; letter-spacing: .01em;
+    transition: background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .12s ease;
+  }
+  .btn:active { transform: scale(.985); }
+  .btn.primary { background: var(--accent); color: #fff; box-shadow: var(--shadow-sm); }
+  .btn.primary:hover { background: var(--accent-strong); box-shadow: var(--shadow-md); }
+  .btn.secondary { background: var(--surface); color: var(--ink); border-color: var(--line); }
+  .btn.secondary:hover { border-color: var(--line-strong); background: var(--surface-2); }
+
+  /* 卡片通用 */
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); transition: border-color .18s ease, box-shadow .18s ease; }
+  .card:hover { border-color: #d8ddd5; box-shadow: var(--shadow-md); }
+
+  /* 今日摄入卡 */
+  .intake { padding: 22px 24px 24px; }
+  .intake-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .intake-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
+  .pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .intake-kcal { display: flex; align-items: baseline; gap: 8px; margin-top: 16px; }
+  .intake-kcal strong { font-weight: 800; font-size: 46px; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .intake-kcal span { font-size: 12.5px; color: var(--muted); }
+  .intake-sub { margin: 4px 0 16px; font-size: 12.5px; color: var(--muted); }
+  .intake-sub b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .macro { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 0; font-size: 13px; }
+  .macro + .macro { border-top: 1px solid var(--surface-2); }
+  .macro .label { font-weight: 600; color: var(--ink-2); }
+  .macro .val { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bar { height: 6px; background: #edf0eb; border-radius: 999px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: calc(var(--v, 0) * 1%); background: var(--accent); border-radius: 999px; transition: width .35s cubic-bezier(.2, .7, .3, 1), background .18s ease; }
+  .macro.over .val { color: var(--amber); font-weight: 700; }
+  .macro.over .bar { background: var(--amber-soft); }
+  .bar.over i { background: var(--amber); }
+  .intake-note { margin: 14px 0 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--amber-soft); color: #7a4a14; font-size: 12.5px; line-height: 1.65; }
+  .intake-note b { color: var(--amber); font-weight: 700; }
+  .intake-note.ok { background: var(--accent-soft); color: var(--accent-strong); }
+  .intake-note.ok b { color: var(--accent-strong); }
+
+  /* ---------- 区块标题 ---------- */
+  .section { padding-top: 44px; }
+  .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; margin-bottom: 18px; }
+  .sec-head h2 { margin: 0; font-size: clamp(22px, 2.3vw, 28px); font-weight: 800; letter-spacing: -.015em; line-height: 1.3; }
+  .sec-head p { margin: 0; font-size: 13px; color: var(--muted); }
+  .sec-head p b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* ---------- 三餐 ---------- */
+  .meal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+  .meal-card { padding: 20px 20px 12px; }
+  .meal-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .meal-top h3 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.01em; display: flex; align-items: baseline; gap: 8px; }
+  .meal-top h3 span { font-size: 12px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .meal-kcal { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .meal-kcal b { font-size: 15px; font-weight: 700; color: var(--ink); }
+  .dish-row { padding: 13px 0; }
+  .dish-row + .dish-row { border-top: 1px solid var(--surface-2); }
+  .dish-main { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .dish-name { font-size: 15.5px; font-weight: 700; line-height: 1.45; }
+  .dish-kcal { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dish-kcal small { font-size: 11px; font-weight: 500; color: var(--muted); margin-left: 2px; }
+  .dish-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 5px; }
+  .dish-tag { display: inline-flex; padding: 1px 7px; border-radius: 6px; background: var(--surface-2); color: var(--ink-2); font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .dish-macros { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .swap {
+    margin-left: auto; background: transparent; border: 1px solid var(--line); color: var(--ink-2);
+    padding: 4px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600; white-space: nowrap;
+    transition: background .18s ease, border-color .18s ease, color .18s ease;
+  }
+  .swap:hover { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--accent-strong); }
+  .plan-total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-top: 18px; padding: 14px 20px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: 13px; color: var(--muted); }
+  .plan-total b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .plan-total .total-kcal b { font-size: 17px; }
+
+  /* ---------- 菜谱库 ---------- */
+  .lib-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+  .tab {
+    border: 0; background: transparent; padding: 6px 12px; border-radius: 9px;
+    font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap;
+    transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+  }
+  .tab b { font-weight: 600; font-size: 11px; opacity: .7; margin-left: 3px; font-variant-numeric: tabular-nums; }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .search { margin-left: auto; display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0 12px; min-width: 220px; transition: border-color .18s ease, box-shadow .18s ease; }
+  .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(31, 107, 79, .12); }
+  .search span { font-size: 12px; color: var(--muted); }
+  .search input { border: 0; background: transparent; padding: 9px 0; width: 100%; font-size: 13px; outline: none; }
+  .search input::placeholder { color: var(--muted); opacity: .75; }
+  .sort { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 9px 12px; font-size: 12.5px; font-weight: 500; outline: none; transition: border-color .18s ease, box-shadow .18s ease; }
+  .sort:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(31, 107, 79, .12); }
+
+  .lib-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .lib-row { display: flex; flex-direction: column; gap: 12px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-sm); transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+  .lib-row[hidden] { display: none; }
+  .lib-row:hover { border-color: #d3d9d0; box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .lib-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .lib-cat { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
+  .lib-cat[data-cat="fat-loss"] { background: #fdf0ec; color: #9a3c26; }
+  .lib-cat[data-cat="muscle-gain"] { background: #eaf1f8; color: #235685; }
+  .lib-cat[data-cat="home"] { background: #eff2ed; color: #475449; }
+  .lib-cat[data-cat="nutrition"] { background: var(--accent-soft); color: var(--accent-strong); }
+  .lib-kcal { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lib-kcal small { font-size: 11px; font-weight: 500; color: var(--muted); margin-left: 2px; }
+  .lib-name { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.4; }
+  .lib-desc { margin: -6px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.65; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .lib-macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: auto; padding: 10px 12px; background: var(--surface-2); border-radius: 10px; }
+  .lib-macros span { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .lib-macros b { display: block; font-size: 13px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .add-btn {
+    width: 100%; min-height: 38px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+    border-radius: 10px; font-size: 12.5px; font-weight: 700;
+    transition: background .18s ease, border-color .18s ease, color .18s ease;
+  }
+  .add-btn:hover { border-color: var(--accent); color: var(--accent-strong); background: var(--accent-soft); }
+  .add-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .lib-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding-top: 14px; font-size: 12px; color: var(--muted); }
+  .lib-foot b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* ---------- 底部两栏 ---------- */
+  .lower { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 24px; padding-top: 44px; align-items: start; }
+  .panel { padding: 22px 24px 24px; }
+  .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .panel-head h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+  .panel-head > span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .panel-head > span b { color: var(--ink); font-weight: 700; }
+
+  .shop-progress { height: 6px; background: #edf0eb; border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
+  .shop-progress i { display: block; height: 100%; width: calc(var(--pct, 0) * 1%); background: var(--accent); border-radius: 999px; transition: width .35s cubic-bezier(.2, .7, .3, 1); }
+  .shop-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 28px; }
+  .shop-group { margin-bottom: 10px; }
+  .shop-group h3 { margin: 0 0 4px; font-size: 11.5px; letter-spacing: .08em; font-weight: 700; color: var(--muted); }
+  .shop-item { display: flex; align-items: center; gap: 9px; padding: 7px 6px; margin: 0 -6px; border-radius: 8px; font-size: 13px; cursor: pointer; transition: background .15s ease; }
+  .shop-item:hover { background: var(--surface-2); }
+  .shop-item input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .shop-box { width: 17px; height: 17px; border: 1.5px solid var(--line-strong); border-radius: 5px; flex-shrink: 0; display: grid; place-items: center; font-size: 11px; line-height: 1; background: var(--surface); transition: background .15s ease, border-color .15s ease; }
+  .shop-item input:checked + .shop-box { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .shop-item input:checked + .shop-box::after { content: "✓"; font-weight: 700; }
+  .shop-item input:focus-visible + .shop-box { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .shop-name { flex: 1; }
+  .shop-item input:checked ~ .shop-name { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line-strong); }
+  .shop-qty { font-size: 11.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .shop-copy { margin-top: 8px; background: none; border: 0; padding: 5px 0; font-size: 12.5px; font-weight: 700; color: var(--accent-strong); border-bottom: 1px solid transparent; transition: border-color .18s ease; }
+  .shop-copy:hover { border-bottom-color: var(--accent); }
+
+  /* 健康目标 */
+  .goal-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 14px; }
+  .goal-top strong { font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .goal-top span { font-size: 12.5px; color: var(--muted); }
+  .goal-top span b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .goal-profile { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 16px; }
+  .goal-profile div { padding: 9px 12px; background: var(--surface-2); border-radius: 10px; }
+  .goal-profile dt { font-size: 11px; color: var(--muted); }
+  .goal-profile dd { margin: 1px 0 0; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .calc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; }
+  .calc label { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .calc input, .calc select { border: 1px solid var(--line); background: var(--surface); padding: 8px 9px; border-radius: 10px; font-size: 13px; width: 100%; transition: border-color .18s ease, box-shadow .18s ease; }
+  .calc input:focus, .calc select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(31, 107, 79, .12); }
+  .calc .calc-btn { grid-column: 1 / -1; min-height: 40px; padding: 0 16px; font-size: 13px; margin-top: 2px; }
+  .calc-out { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .calc-out div { padding: 9px 11px; background: var(--surface-2); border-radius: 10px; font-size: 11px; color: var(--muted); }
+  .calc-out b { display: block; margin-top: 1px; color: var(--ink); font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .calc-msg { min-height: 18px; margin: 6px 0 0; font-size: 12px; color: #9a3c26; font-weight: 600; }
+
+  footer { margin-top: 48px; border-top: 1px solid var(--line); padding: 20px 0 36px; font-size: 12px; color: var(--muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; }
+  footer a { color: var(--ink-2); text-decoration: none; font-weight: 600; transition: color .18s ease; }
+  footer a:hover { color: var(--accent-strong); }
+
+  @media (max-width: 1020px) {
+    .hero { grid-template-columns: 1fr; gap: 24px; }
+    .intake { max-width: 560px; }
+    .meal-grid { grid-template-columns: 1fr; }
+    .meal-card { padding-bottom: 8px; }
+    .lib-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lower { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 680px) {
+    .wrap { width: calc(100% - 32px); }
+    main { padding-top: 28px; }
+    .site-header .wrap { height: auto; flex-wrap: wrap; padding: 10px 0 8px; gap: 8px 12px; }
+    .nav { order: 3; width: 100%; margin-left: 0; overflow-x: auto; }
+    .nav a { padding: 7px 10px; white-space: nowrap; font-size: 12.5px; }
+    .header-gh { margin-left: auto; padding: 6px 10px; }
+    .hero h1 { font-size: 34px; }
+    .hero-facts { gap: 8px 18px; }
+    .lib-tools { align-items: stretch; }
+    .tabs { width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+    .search { margin-left: 0; flex: 1 1 100%; }
+    .lib-grid { grid-template-columns: 1fr; }
+    .shop-cols { grid-template-columns: 1fr; }
+    .calc { grid-template-columns: 1fr 1fr; }
+    .calc-out { grid-template-columns: 1fr 1fr; }
+    .panel { padding: 18px 16px 20px; }
+    .intake { padding: 18px 16px 20px; }
+    .meal-card { padding: 18px 16px 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="每日食光首页">
+      <span class="brand-mark" aria-hidden="true">食</span>
+      <span><b>每日食光</b><small>EVERYDAY FOOD</small></span>
+    </a>
+    <nav class="nav" aria-label="模块导航">
+      <a href="#today" aria-current="page">今日搭配</a>
+      <a href="#library">菜谱库</a>
+      <a href="#shop">购物清单</a>
+      <a href="#goal">健康目标</a>
+    </nav>
+    <a class="header-gh" href="https://github.com/Jiayu-zheng1/EveryDay_Food">GitHub ↗</a>
+  </div>
+</header>
+
+<main id="main" class="wrap" tabindex="-1">
+  <!-- 首屏：今天吃什么 + 今日摄入 -->
+  <section class="hero" id="today" aria-labelledby="hero-title">
+    <div>
+      <h1 id="hero-title">今天吃什么？<span>按 1418 kcal 配好了。</span></h1>
+      <p class="hero-lede">五道菜、三顿饭，热量与蛋白质、碳水、脂肪逐项对过账。<b>哪道不顺眼就换哪道，换完整天的账会跟着重算。</b>整份搭配可以一次带进餐桌。</p>
+      <div class="hero-facts">
+        <span><b>5</b> 道菜</span>
+        <span><b>3</b> 餐</span>
+        <span><b>1</b> 人份</span>
+        <span>米饭 <b>0 / 1</b> 道</span>
+        <span>目标 <b>减脂 · 1418 kcal</b></span>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="#today">重新生成搭配</a>
+        <a class="btn secondary" href="#goal">调整目标</a>
+      </div>
+    </div>
+
+    <aside class="card intake" aria-labelledby="intake-title">
+      <div class="intake-head">
+        <h2 id="intake-title">今日摄入</h2>
+        <span class="pill">目标 1418 kcal</span>
+      </div>
+      <div class="intake-kcal">
+        <strong id="intake-kcal">1417</strong>
+        <span>kcal · <span id="ledger-left">还差 1 kcal</span></span>
+      </div>
+      <p class="intake-sub">蛋白 142 g · 碳水 106 g · 脂肪 47 g</p>
+      <div class="macro" id="macro-p">
+        <span class="label">蛋白</span>
+        <div class="bar"><i style="--v:87"></i></div>
+        <span class="val">124 / 142 g</span>
+      </div>
+      <div class="macro" id="macro-c">
+        <span class="label">碳水</span>
+        <div class="bar"><i style="--v:95"></i></div>
+        <span class="val">101 / 106 g</span>
+      </div>
+      <div class="macro over" id="macro-f">
+        <span class="label">脂肪</span>
+        <div class="bar over"><i style="--v:100"></i></div>
+        <span class="val">59 / 47 g</span>
+      </div>
+      <p class="intake-note" id="intake-note"><b>脂肪超出 12 g</b>，主要来自清蒸鲈鱼和凉拌黄瓜的油，换一道可优先换掉。</p>
+    </aside>
+  </section>
+
+  <!-- 今日三餐 -->
+  <section class="section" aria-labelledby="meals-title">
+    <div class="sec-head">
+      <h2 id="meals-title">今日三餐</h2>
+      <p><b>5</b> 道菜 · 米饭 <b>0 / 1</b> 道 · 每道都能单换</p>
+    </div>
+    <div class="meal-grid">
+      <article class="card meal-card">
+        <div class="meal-top">
+          <h3>早餐 <span>07:30</span></h3>
+          <span class="meal-kcal"><b data-meal-sum="0">390</b> kcal</span>
+        </div>
+        <div class="dish-row" data-slot="0">
+          <div class="dish-main"><span class="dish-name">紫薯牛奶燕麦粥</span><span class="dish-kcal"><span class="dish-k">390</span><small>kcal</small></span></div>
+          <div class="dish-meta">
+            <span class="dish-tag">营养</span>
+            <span class="dish-macros">P <span class="dish-p">14</span> · C <span class="dish-c">60</span> · F <span class="dish-f">12</span></span>
+            <button class="swap" type="button" data-swap="0">换一道</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card meal-card">
+        <div class="meal-top">
+          <h3>午餐 <span>12:10</span></h3>
+          <span class="meal-kcal"><b data-meal-sum="1">542</b> kcal</span>
+        </div>
+        <div class="dish-row" data-slot="1">
+          <div class="dish-main"><span class="dish-name">香煎鸡胸肉沙拉</span><span class="dish-kcal"><span class="dish-k">320</span><small>kcal</small></span></div>
+          <div class="dish-meta">
+            <span class="dish-tag">减脂</span>
+            <span class="dish-macros">P <span class="dish-p">47</span> · C <span class="dish-c">8</span> · F <span class="dish-f">11</span></span>
+            <button class="swap" type="button" data-swap="1">换一道</button>
+          </div>
+        </div>
+        <div class="dish-row" data-slot="2">
+          <div class="dish-main"><span class="dish-name">蒜蓉西兰花</span><span class="dish-kcal"><span class="dish-k">222</span><small>kcal</small></span></div>
+          <div class="dish-meta">
+            <span class="dish-tag">家常</span>
+            <span class="dish-macros">P <span class="dish-p">14</span> · C <span class="dish-c">19</span> · F <span class="dish-f">10</span></span>
+            <button class="swap" type="button" data-swap="2">换一道</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card meal-card">
+        <div class="meal-top">
+          <h3>晚餐 <span>18:40</span></h3>
+          <span class="meal-kcal"><b data-meal-sum="2">485</b> kcal</span>
+        </div>
+        <div class="dish-row" data-slot="3">
+          <div class="dish-main"><span class="dish-name">清蒸鲈鱼</span><span class="dish-kcal"><span class="dish-k">330</span><small>kcal</small></span></div>
+          <div class="dish-meta">
+            <span class="dish-tag">家常 · 粤菜</span>
+            <span class="dish-macros">P <span class="dish-p">46</span> · C <span class="dish-c">3</span> · F <span class="dish-f">15</span></span>
+            <button class="swap" type="button" data-swap="3">换一道</button>
+          </div>
+        </div>
+        <div class="dish-row" data-slot="4">
+          <div class="dish-main"><span class="dish-name">凉拌黄瓜</span><span class="dish-kcal"><span class="dish-k">155</span><small>kcal</small></span></div>
+          <div class="dish-meta">
+            <span class="dish-tag">家常</span>
+            <span class="dish-macros">P <span class="dish-p">3</span> · C <span class="dish-c">11</span> · F <span class="dish-f">11</span></span>
+            <button class="swap" type="button" data-swap="4">换一道</button>
+          </div>
+        </div>
+      </article>
+    </div>
+    <div class="plan-total">
+      <span>合计 · 蛋白 <b id="sum-p">124</b> g · 碳水 <b id="sum-c">101</b> g · 脂肪 <b id="sum-f">59</b> g</span>
+      <span class="total-kcal">全天 <b id="sum-kcal">1417</b> kcal</span>
+    </div>
+  </section>
+
+  <!-- 菜谱库 -->
+  <section class="section" id="library" aria-labelledby="lib-title">
+    <div class="sec-head">
+      <h2 id="lib-title">菜谱库</h2>
+      <p>全库 <b>1500</b> 道 · 本页展示 12 道示例 · 每道都带食材与做法</p>
+    </div>
+    <div class="lib-tools">
+      <div class="tabs" role="group" aria-label="按分类筛选">
+        <button class="tab" type="button" data-filter="all" aria-pressed="true">全部<b>1500</b></button>
+        <button class="tab" type="button" data-filter="fat-loss" aria-pressed="false">减脂<b>57</b></button>
+        <button class="tab" type="button" data-filter="muscle-gain" aria-pressed="false">增肌<b>56</b></button>
+        <button class="tab" type="button" data-filter="home" aria-pressed="false">家常<b>902</b></button>
+        <button class="tab" type="button" data-filter="nutrition" aria-pressed="false">营养<b>57</b></button>
+      </div>
+      <label class="search">
+        <span>搜</span>
+        <input id="lib-search" type="search" placeholder="菜名或食材，例如鸡胸肉" aria-label="搜索菜谱">
+      </label>
+      <select class="sort" id="lib-sort" aria-label="排序方式">
+        <option value="default">默认顺序</option>
+        <option value="kcal-desc">热量从高到低</option>
+        <option value="protein-desc">蛋白质从高到低</option>
+      </select>
+    </div>
+    <div class="lib-grid" id="lib-list">
+      <article class="lib-row" data-cat="nutrition" data-k="390" data-p="14" data-search="紫薯牛奶燕麦粥 紫薯 燕麦 牛奶 早餐 营养">
+        <div class="lib-top"><span class="lib-cat" data-cat="nutrition">营养</span><span class="lib-kcal">390<small>kcal</small></span></div>
+        <h3 class="lib-name">紫薯牛奶燕麦粥</h3>
+        <p class="lib-desc">紫薯的天然花青素搭配燕麦与牛奶，膳食纤维丰富，早餐元气满满。</p>
+        <div class="lib-macros"><span>蛋白<b>14 g</b></span><span>碳水<b>60 g</b></span><span>脂肪<b>12 g</b></span></div>
+        <button class="add-btn" type="button" aria-pressed="false">加入餐桌</button>
+      </article>
+      <article class="lib-row" data-cat="fat-loss" data-k="320" data-p="47" data-search="香煎鸡胸肉沙拉 鸡胸肉 生菜 小番茄 黄瓜 减脂 午餐 晚餐">
+        <div class="lib-top"><span class="lib-cat" data-cat="fat-loss">减脂</span><span class="lib-kcal">320<small>kcal</small></span></div>
+        <h3 class="lib-name">香煎鸡胸肉沙拉</h3>
+        <p class="lib-desc">高蛋白低脂的经典减脂餐，饱腹感强，做法快手。</p>
+        <div class="lib-macros"><span>蛋白<b>47 g</b></span><span>碳水<b>8 g</b></span><span>脂肪<b>11 g</b></span></div>
+        <button class="add-btn" type="button" aria-pressed="false">加入餐桌</button>
+      </article>
+      <article class="lib-row" data-cat="home" data-k="222" data-p="14" data-search="蒜蓉西兰花 西兰花 蒜末 蚝油 家常 蔬菜">
+        <div class="lib-top"><span class="lib-cat" data-cat="home">家常</span><span class="lib-kcal">222<small>kcal</small></span></div>
+        <h3 class="lib-name">蒜蓉西兰花</h3>
+        <p class="lib-desc">西兰花焯水后蒜蓉爆炒，翠绿脆嫩，营养健康又好看。</p>
+        <div class="lib-macros"><span>蛋白<b>14 g</b></span><span>碳水<b>19 g</b></span><span>脂肪<b>10 g</b></span></div>
+        <button class="add-btn" type="button" aria-pressed="false">加入餐桌</button>
+      </article>
+      <article class="lib-row" data-cat="home" data-k="330" data-p="46" data-search="清蒸鲈鱼 鲈鱼 姜 小葱 蒸鱼豉油 粤菜 家常">
+        <div class="lib-top"><span class="lib-cat" data-cat="home">家常 · 粤菜</span><span class="lib-kcal">330<small>kcal</small></span></div>
+        <h3 class="lib-name">清蒸鲈鱼</h3>
+        <p class="lib-desc">原汁原味的清蒸做法，鲈鱼肉质细嫩鲜甜，少油少盐更健康。</p>
+        <div class="lib-macros"><span>蛋白<b>46 g</b></span><span>碳水<b>3 g</b></span><span>脂肪<b>15 g</b></span></div>
+        <button class="add-btn" type="button" aria-pressed="false">加入餐桌</button>
+      </article>
+      <article class="lib-row" data-cat="home" data-k="155" data-p="3" data-search="凉拌黄瓜 黄瓜 蒜末 小米椒 香醋 家常 凉菜">
+        <div class="lib-top"><span class="lib-cat" data-cat="home">家常</span><span class="lib-kcal">155<small>kcal</small></span></div>
+        <h3 class="lib-name">凉拌黄瓜</h3>
+        <p class="lib-desc">拍黄瓜最入味，蒜醋香辣汁一拌，爽脆解腻的万能凉菜。</p>
+        <div class="lib-macros"><span>蛋白<b>3 g</b></span><span>碳水<b>11 g</b></span><span>脂肪<b>11 g</b></span></div>
+        <button class="add-btn" type="button" aria-pressed="false">加入餐桌</button>
+      </article>
+      <article class="lib-row" data-cat="home" data-k="366" data-p="22" data-search="番茄炒蛋 番茄 鸡蛋 小葱 家常 下饭菜">
+        <div class="lib-top"><span class="lib-cat" data-cat="home">家常</span><span class="lib-kcal">366<small>kcal</small></span></div>
+        <h3 class="lib-name">番茄炒蛋</h3>
+        <p class="lib-desc">国民下饭菜，酸甜番茄裹着嫩滑蛋块，三分钟出锅，拌饭一绝。</p>
+        <div class="lib-macros"><span>蛋白<b>22 g</b></span><span>碳水<b>13 g</b></span><span>脂肪<b>25 g</b></span></div>
+        <button class="add-btn" type="button" aria-pressed="false">加入餐桌</button>
+      </article>
+      <article class="lib-row" data-cat="home" data-k="450" data-p="32" data-search="麻婆豆腐 嫩豆腐 牛肉末 郫县豆瓣酱 川菜 家常">
+        <div class="lib-top"><span class="lib-cat" data-cat="home">家常 · 川菜</span><span class="lib-kcal">450<small>kcal</small></span></div>
+        <h3 class="lib-name">麻婆豆腐</h3>
+        <p class="lib-desc">麻辣鲜香烫的川味经典，嫩豆腐裹满红油肉臊，下饭神器。</p>
+        <div class="lib-macros"><span>蛋白<b>32 g</b></span><span>碳水<b>13 g</b></span><span>脂肪<b>30 g</b></span></div>
+        <button class="add-btn" type="button" aria-pressed="false">加入餐桌</button>
+      </article>
+      <article class="lib-row" data-cat="muscle-gain" data-k="610" data-p="59" data-search="鸡肉藜麦饭 鸡胸肉 藜麦 鲜香菇 玉米 增肌 午餐">
+        <div class="lib-top"><span class="lib-cat" data-cat="muscle-gain">增肌</span><span class="lib-kcal">610<small>kcal</small></span></div>
+        <h3 class="lib-name">鸡肉藜麦饭</h3>
+        <p class="lib-desc">鸡胸肉 + 藜麦的双重优质蛋白组合，配菌菇玉米，干净增肌餐。</p>
+        <div class="lib-macros"><span>蛋白<b>59 g</b></span><span>碳水<b>62 g</b></span><span>脂肪<b>14 g</b></span></div>
+        <button class="add-btn" type="button" aria-pressed="false">加入餐桌</button>
+      </article>
+      <article class="lib-row" data-cat="muscle-gain" data-k="593" data-p="48" data-search="牛肉糙米饭 牛里脊 糙米饭 西兰花 胡萝卜 增肌 午餐">
+        <div class="lib-top"><span class="lib-cat" data-cat="muscle-gain">增肌</span><span class="lib-kcal">593<small>kcal</small></span></div>
+        <h3 class="lib-name">牛肉糙米饭</h3>
+        <p class="lib-desc">糙米慢碳打底，嫩牛肉和西兰花码上，增肌期的能量碗。</p>
+        <div class="lib-macros"><span>蛋白<b>48 g</b></span><span>碳水<b>62 g</b></span><span>脂肪<b>17 g</b></span></div>
+        <button class="add-btn" type="button" aria-pressed="false">加入餐桌</button>
+      </article>
+      <article class="lib-row" data-cat="nutrition" data-k="520" data-p="32" data-search="藜麦三文鱼碗 三文鱼 藜麦 牛油果 西兰花 营养 午餐">
+        <div class="lib-top"><span class="lib-cat" data-cat="nutrition">营养</span><span class="lib-kcal">520<small>kcal</small></span></div>
+        <h3 class="lib-name">藜麦三文鱼碗</h3>
+        <p class="lib-desc">藜麦、三文鱼、牛油果的“超级食物”组合，Omega-3 与膳食纤维双管齐下。</p>
+        <div class="lib-macros"><span>蛋白<b>32 g</b></span><span>碳水<b>42 g</b></span><span>脂肪<b>24 g</b></span></div>
+        <button class="add-btn" type="button" aria-pressed="false">加入餐桌</button>
+      </article>
+      <article class="lib-row" data-cat="fat-loss" data-k="246" data-p="45" data-search="清蒸鸡胸肉 鸡胸肉 姜 小葱 减脂 午餐 晚餐">
+        <div class="lib-top"><span class="lib-cat" data-cat="fat-loss">减脂</span><span class="lib-kcal">246<small>kcal</small></span></div>
+        <h3 class="lib-name">清蒸鸡胸肉</h3>
+        <p class="lib-desc">零油蒸制的鸡胸肉，鲜嫩多汁，高蛋白低脂的减脂主食担当。</p>
+        <div class="lib-macros"><span>蛋白<b>45 g</b></span><span>碳水<b>3 g</b></span><span>脂肪<b>6 g</b></span></div>
+        <button class="add-btn" type="button" aria-pressed="false">加入餐桌</button>
+      </article>
+      <article class="lib-row" data-cat="home" data-k="238" data-p="5" data-search="南瓜小米粥 小米 南瓜 北方 家常 早餐">
+        <div class="lib-top"><span class="lib-cat" data-cat="home">家常 · 北方</span><span class="lib-kcal">238<small>kcal</small></span></div>
+        <h3 class="lib-name">南瓜小米粥</h3>
+        <p class="lib-desc">小米配南瓜熬到金黄绵稠，养胃又暖身的家常粥。</p>
+        <div class="lib-macros"><span>蛋白<b>5 g</b></span><span>碳水<b>50 g</b></span><span>脂肪<b>2 g</b></span></div>
+        <button class="add-btn" type="button" aria-pressed="false">加入餐桌</button>
+      </article>
+    </div>
+    <div class="lib-foot">
+      <span>搜索覆盖菜名、简介与食材；每道菜的热量与营养都按真实食材数据计算。</span>
+      <span>当前显示 <b id="lib-count">12</b> 道</span>
+    </div>
+  </section>
+
+  <!-- 购物清单 + 健康目标 -->
+  <div class="lower">
+    <section class="card panel" id="shop" aria-labelledby="shop-title">
+      <div class="panel-head">
+        <h2 id="shop-title">购物清单</h2>
+        <span>已备 <b id="shop-done">3</b> / <b id="shop-total">18</b></span>
+      </div>
+      <div class="shop-progress" id="shop-bar" style="--pct:17"><i></i></div>
+      <div class="shop-cols">
+        <div class="shop-group">
+          <h3>肉蛋奶</h3>
+          <label class="shop-item"><input type="checkbox" checked><span class="shop-box"></span><span class="shop-name">鸡胸肉</span><span class="shop-qty">150 克</span></label>
+          <label class="shop-item"><input type="checkbox" checked><span class="shop-box"></span><span class="shop-name">鲈鱼</span><span class="shop-qty">1 条（约 500 克）</span></label>
+          <label class="shop-item"><input type="checkbox"><span class="shop-box"></span><span class="shop-name">牛奶</span><span class="shop-qty">250 毫升</span></label>
+        </div>
+        <div class="shop-group">
+          <h3>蔬菜菌菇</h3>
+          <label class="shop-item"><input type="checkbox"><span class="shop-box"></span><span class="shop-name">紫薯</span><span class="shop-qty">100 克</span></label>
+          <label class="shop-item"><input type="checkbox"><span class="shop-box"></span><span class="shop-name">混合生菜</span><span class="shop-qty">100 克</span></label>
+          <label class="shop-item"><input type="checkbox"><span class="shop-box"></span><span class="shop-name">小番茄</span><span class="shop-qty">8 颗</span></label>
+          <label class="shop-item"><input type="checkbox" checked><span class="shop-box"></span><span class="shop-name">黄瓜</span><span class="shop-qty">400 克 + 半根</span></label>
+          <label class="shop-item"><input type="checkbox"><span class="shop-box"></span><span class="shop-name">西兰花</span><span class="shop-qty">400 克</span></label>
+          <label class="shop-item"><input type="checkbox"><span class="shop-box"></span><span class="shop-name">姜</span><span class="shop-qty">1 块</span></label>
+          <label class="shop-item"><input type="checkbox"><span class="shop-box"></span><span class="shop-name">小葱</span><span class="shop-qty">3 根</span></label>
+          <label class="shop-item"><input type="checkbox"><span class="shop-box"></span><span class="shop-name">小米椒</span><span class="shop-qty">1 个</span></label>
+        </div>
+        <div class="shop-group">
+          <h3>调味 / 干货</h3>
+          <label class="shop-item"><input type="checkbox"><span class="shop-box"></span><span class="shop-name">燕麦片</span><span class="shop-qty">35 克</span></label>
+          <label class="shop-item"><input type="checkbox"><span class="shop-box"></span><span class="shop-name">核桃仁</span><span class="shop-qty">8 克</span></label>
+          <label class="shop-item"><input type="checkbox"><span class="shop-box"></span><span class="shop-name">蒜末</span><span class="shop-qty">适量</span></label>
+          <label class="shop-item"><input type="checkbox"><span class="shop-box"></span><span class="shop-name">蒸鱼豉油</span><span class="shop-qty">2 勺</span></label>
+          <label class="shop-item"><input type="checkbox"><span class="shop-box"></span><span class="shop-name">料酒</span><span class="shop-qty">1 勺</span></label>
+          <label class="shop-item"><input type="checkbox"><span class="shop-box"></span><span class="shop-name">香醋</span><span class="shop-qty">15 克</span></label>
+          <label class="shop-item"><input type="checkbox"><span class="shop-box"></span><span class="shop-name">蚝油</span><span class="shop-qty">10 克</span></label>
+        </div>
+      </div>
+      <button class="shop-copy" type="button" id="shop-copy">复制清单</button>
+    </section>
+
+    <section class="card panel" id="goal" aria-labelledby="goal-title">
+      <div class="panel-head">
+        <h2 id="goal-title">健康目标</h2>
+        <span id="goal-state">减脂 · 轻度活动</span>
+      </div>
+      <div class="goal-top">
+        <strong id="goal-deficit">-500</strong>
+        <span>kcal / 天 · 每日目标 <b id="goal-target">1418</b> kcal</span>
+      </div>
+      <dl class="goal-profile">
+        <div><dt>年龄 / 性别</dt><dd>29 / 女</dd></div>
+        <div><dt>身高 / 体重</dt><dd>165 cm / 67 kg</dd></div>
+        <div><dt>活动量</dt><dd>轻度 ×1.375</dd></div>
+        <div><dt>BMI</dt><dd>24.6 超重</dd></div>
+      </dl>
+      <form class="calc" id="calc-form" novalidate>
+        <label>性别
+          <select id="calc-gender"><option value="female" selected>女</option><option value="male">男</option></select>
+        </label>
+        <label>年龄（岁）<input id="calc-age" type="number" inputmode="numeric" value="29" min="1" max="120"></label>
+        <label>身高（cm）<input id="calc-height" type="number" inputmode="numeric" value="165" min="80" max="250"></label>
+        <label>体重（kg）<input id="calc-weight" type="number" inputmode="numeric" value="67" min="20" max="300"></label>
+        <label>活动量
+          <select id="calc-activity">
+            <option value="1.2">久坐 ×1.2</option>
+            <option value="1.375" selected>轻度 ×1.375</option>
+            <option value="1.55">中度 ×1.55</option>
+            <option value="1.725">高强度 ×1.725</option>
+            <option value="1.9">极高 ×1.9</option>
+          </select>
+        </label>
+        <label>目标
+          <select id="calc-goal">
+            <option value="cutting" selected>减脂</option>
+            <option value="bulking">增肌</option>
+            <option value="maintenance">维持</option>
+          </select>
+        </label>
+        <button class="btn primary calc-btn" type="submit">重新计算</button>
+      </form>
+      <p class="calc-msg" id="calc-msg" role="status"></p>
+      <div class="calc-out">
+        <div>基础代谢 BMR<b id="out-bmr">1395</b></div>
+        <div>每日消耗 TDEE<b id="out-tdee">1918</b></div>
+        <div>目标热量<b id="out-target">1418</b></div>
+        <div>蛋白质<b id="out-p">142 g</b></div>
+        <div>碳水<b id="out-c">106 g</b></div>
+        <div>脂肪<b id="out-f">47 g</b></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>每日食光 · 1500 道食谱，热量、营养与做法都替你算好了。</span>
+    <span><a href="#library">菜谱库</a>　<a href="#shop">购物清单</a>　<a href="https://github.com/Jiayu-zheng1/EveryDay_Food">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 今日搭配：单道替换 + 账目重算 ---------- */
+  var target = { k: 1418, p: 142, c: 106, f: 47 };
+  var slots = [
+    { name: '紫薯牛奶燕麦粥', tag: '营养', k: 390, p: 14, c: 60, f: 12 },
+    { name: '香煎鸡胸肉沙拉', tag: '减脂', k: 320, p: 47, c: 8, f: 11 },
+    { name: '蒜蓉西兰花', tag: '家常', k: 222, p: 14, c: 19, f: 10 },
+    { name: '清蒸鲈鱼', tag: '家常 · 粤菜', k: 330, p: 46, c: 3, f: 15 },
+    { name: '凉拌黄瓜', tag: '家常', k: 155, p: 3, c: 11, f: 11 }
+  ];
+  var alts = [
+    [
+      { name: '南瓜小米粥', tag: '家常 · 北方', k: 238, p: 5, c: 50, f: 2 },
+      { name: '牛奶小米粥', tag: '食疗', k: 296, p: 11, c: 45, f: 8 },
+      { name: '蒸南瓜', tag: '减脂', k: 137, p: 2, c: 30, f: 1 },
+      { name: '完美水煮蛋', tag: '小吃', k: 88, p: 13, c: 0, f: 4 }
+    ],
+    [
+      { name: '藜麦三文鱼碗', tag: '营养', k: 520, p: 32, c: 42, f: 24 },
+      { name: '鸡肉藜麦饭', tag: '增肌', k: 610, p: 59, c: 62, f: 14 },
+      { name: '清蒸鸡胸肉', tag: '减脂', k: 246, p: 45, c: 3, f: 6 },
+      { name: '牛油果虾仁藜麦沙拉', tag: '营养', k: 421, p: 31, c: 31, f: 19 }
+    ],
+    [
+      { name: '番茄炒蛋', tag: '家常', k: 366, p: 22, c: 13, f: 25 },
+      { name: '凉拌黄瓜', tag: '家常', k: 155, p: 3, c: 11, f: 11 },
+      { name: '麻婆豆腐', tag: '家常 · 川菜', k: 450, p: 32, c: 13, f: 30 },
+      { name: '杂菌藜麦烩饭', tag: '营养', k: 329, p: 14, c: 48, f: 9 }
+    ],
+    [
+      { name: '牛肉糙米饭', tag: '增肌', k: 593, p: 48, c: 62, f: 17 },
+      { name: '牛油果嫩牛肉藜麦波奇碗', tag: '营养', k: 520, p: 39, c: 46, f: 20 },
+      { name: '鸡胸肉饼', tag: '增肌', k: 368, p: 46, c: 19, f: 12 },
+      { name: '清蒸鸡胸肉', tag: '减脂', k: 246, p: 45, c: 3, f: 6 }
+    ],
+    [
+      { name: '蒸南瓜', tag: '减脂', k: 137, p: 2, c: 30, f: 1 },
+      { name: '番茄炒蛋', tag: '家常', k: 366, p: 22, c: 13, f: 25 },
+      { name: '蒜蓉西兰花', tag: '家常', k: 222, p: 14, c: 19, f: 10 },
+      { name: '杂菌藜麦烩饭', tag: '营养', k: 329, p: 14, c: 48, f: 9 }
+    ]
+  ];
+  var cursor = [-1, -1, -1, -1, -1];
+  var slotMeal = [0, 1, 1, 2, 2];
+
+  function sumSlots() {
+    return slots.reduce(function (acc, s) {
+      acc.k += s.k; acc.p += s.p; acc.c += s.c; acc.f += s.f;
+      return acc;
+    }, { k: 0, p: 0, c: 0, f: 0 });
+  }
+
+  function renderTotals() {
+    var t = sumSlots();
+    document.getElementById('sum-kcal').textContent = t.k;
+    document.getElementById('sum-p').textContent = t.p;
+    document.getElementById('sum-c').textContent = t.c;
+    document.getElementById('sum-f').textContent = t.f;
+    document.getElementById('intake-kcal').textContent = t.k;
+
+    var diff = target.k - t.k;
+    document.getElementById('ledger-left').textContent = diff >= 0 ? ('还差 ' + diff + ' kcal') : ('超出 ' + (-diff) + ' kcal');
+
+    ['p', 'c', 'f'].forEach(function (key) {
+      var el = document.getElementById('macro-' + key);
+      var val = el.querySelector('.val');
+      var bar = el.querySelector('.bar');
+      var fill = bar.querySelector('i');
+      var pct = Math.min(100, Math.round((t[key] / target[key]) * 100));
+      fill.style.setProperty('--v', pct);
+      val.textContent = t[key] + ' / ' + target[key] + ' g';
+      var over = t[key] > target[key];
+      el.classList.toggle('over', over);
+      bar.classList.toggle('over', over);
+    });
+
+    var note = document.getElementById('intake-note');
+    var overF = t.f - target.f;
+    if (overF > 0) {
+      note.classList.remove('ok');
+      note.innerHTML = '<b>脂肪超出 ' + overF + ' g</b>，主要来自煎鱼和凉拌菜的油，换一道可优先换掉高油菜。';
+    } else if (t.k > target.k) {
+      note.classList.remove('ok');
+      note.innerHTML = '<b>热量超出 ' + (t.k - target.k) + ' kcal</b>，可以换掉一道热量最高的菜。';
+    } else {
+      note.classList.add('ok');
+      note.innerHTML = '<b>三大营养素都在目标附近</b>，可以开饭了。';
+    }
+
+    [0, 1, 2].forEach(function (mealIdx) {
+      var sum = slots.reduce(function (acc, s, i) { return slotMeal[i] === mealIdx ? acc + s.k : acc; }, 0);
+      var el = document.querySelector('[data-meal-sum="' + mealIdx + '"]');
+      if (el) el.textContent = sum;
+    });
+  }
+
+  function renderRow(index) {
+    var row = document.querySelector('.dish-row[data-slot="' + index + '"]');
+    var s = slots[index];
+    row.querySelector('.dish-name').textContent = s.name;
+    row.querySelector('.dish-tag').textContent = s.tag;
+    row.querySelector('.dish-p').textContent = s.p;
+    row.querySelector('.dish-c').textContent = s.c;
+    row.querySelector('.dish-f').textContent = s.f;
+    row.querySelector('.dish-k').textContent = s.k;
+  }
+
+  document.querySelectorAll('[data-swap]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var i = Number(btn.dataset.swap);
+      cursor[i] = (cursor[i] + 1) % alts[i].length;
+      slots[i] = alts[i][cursor[i]];
+      renderRow(i);
+      renderTotals();
+    });
+  });
+
+  /* ---------- 菜谱库：筛选 / 搜索 / 排序 / 加入餐桌 ---------- */
+  var list = document.getElementById('lib-list');
+  var rows = Array.prototype.slice.call(list.querySelectorAll('.lib-row'));
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var searchInput = document.getElementById('lib-search');
+  var sortSelect = document.getElementById('lib-sort');
+  var countEl = document.getElementById('lib-count');
+  var activeFilter = 'all';
+
+  function applyLibrary() {
+    var q = searchInput.value.trim().toLowerCase();
+    var sort = sortSelect.value;
+    var visible = rows.filter(function (row) {
+      var catOk = activeFilter === 'all' || row.dataset.cat === activeFilter;
+      var qOk = !q || row.dataset.search.toLowerCase().indexOf(q) !== -1;
+      return catOk && qOk;
+    });
+    visible.sort(function (a, b) {
+      if (sort === 'kcal-desc') return Number(b.dataset.k) - Number(a.dataset.k);
+      if (sort === 'protein-desc') return Number(b.dataset.p) - Number(a.dataset.p);
+      return rows.indexOf(a) - rows.indexOf(b);
+    });
+    rows.forEach(function (row) { row.hidden = true; });
+    visible.forEach(function (row) { row.hidden = false; list.appendChild(row); });
+    countEl.textContent = visible.length;
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      activeFilter = tab.dataset.filter;
+      tabs.forEach(function (t) { t.setAttribute('aria-pressed', String(t === tab)); });
+      applyLibrary();
+    });
+  });
+  searchInput.addEventListener('input', applyLibrary);
+  sortSelect.addEventListener('change', applyLibrary);
+
+  document.querySelectorAll('.add-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pressed = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', String(!pressed));
+      btn.textContent = pressed ? '加入餐桌' : '已加入';
+    });
+  });
+
+  /* ---------- 购物清单：勾选进度 ---------- */
+  var checks = Array.prototype.slice.call(document.querySelectorAll('.shop-item input[type="checkbox"]'));
+  var shopDone = document.getElementById('shop-done');
+  var shopTotal = document.getElementById('shop-total');
+  var shopBar = document.getElementById('shop-bar');
+  shopTotal.textContent = checks.length;
+
+  function updateShop() {
+    var done = checks.filter(function (c) { return c.checked; }).length;
+    shopDone.textContent = done;
+    shopBar.style.setProperty('--pct', Math.round((done / checks.length) * 100));
+  }
+  checks.forEach(function (c) { c.addEventListener('change', updateShop); });
+  updateShop();
+
+  document.getElementById('shop-copy').addEventListener('click', function () {
+    var lines = checks.map(function (c) {
+      var item = c.closest('.shop-item');
+      return (c.checked ? '[x] ' : '[ ] ') + item.querySelector('.shop-name').textContent + ' ' + item.querySelector('.shop-qty').textContent;
+    });
+    var text = '每日食光 · 买菜清单\n' + lines.join('\n');
+    var btn = this;
+    function feedback(msg) { btn.textContent = msg; setTimeout(function () { btn.textContent = '复制清单'; }, 1600); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { feedback('已复制'); }, function () { feedback('复制失败'); });
+    } else { feedback('浏览器不支持复制'); }
+  });
+
+  /* ---------- 健康目标：BMR / TDEE / 目标热量 ---------- */
+  var form = document.getElementById('calc-form');
+  var msg = document.getElementById('calc-msg');
+
+  function calc(e) {
+    e.preventDefault();
+    var gender = document.getElementById('calc-gender').value;
+    var age = Number(document.getElementById('calc-age').value);
+    var height = Number(document.getElementById('calc-height').value);
+    var weight = Number(document.getElementById('calc-weight').value);
+    var activity = Number(document.getElementById('calc-activity').value);
+    var goal = document.getElementById('calc-goal').value;
+    var err = '';
+    if (!age || age < 1 || age > 120) err = '年龄需在 1-120 岁之间';
+    else if (!height || height < 80 || height > 250) err = '身高需在 80-250 cm 之间';
+    else if (!weight || weight < 20 || weight > 300) err = '体重需在 20-300 kg 之间';
+    msg.textContent = err;
+    if (err) return;
+
+    var bmr = 10 * weight + 6.25 * height - 5 * age + (gender === 'male' ? 5 : -161);
+    var tdee = bmr * activity;
+    var targetKcal = tdee;
+    if (goal === 'cutting') {
+      targetKcal = Math.max(tdee - 500, gender === 'male' ? 1500 : 1200);
+    } else if (goal === 'bulking') {
+      targetKcal = tdee + 350;
+    }
+    var split = goal === 'cutting' ? { p: 0.4, c: 0.3, f: 0.3 } : goal === 'bulking' ? { p: 0.3, c: 0.4, f: 0.3 } : { p: 0.3, c: 0.35, f: 0.35 };
+    var p = Math.round((targetKcal * split.p) / 4);
+    var c = Math.round((targetKcal * split.c) / 4);
+    var f = Math.round((targetKcal * split.f) / 9);
+    var bmi = Math.round((weight / Math.pow(height / 100, 2)) * 10) / 10;
+    var bmiLabel = bmi < 18.5 ? '偏瘦' : bmi < 24 ? '正常' : bmi < 28 ? '超重' : '肥胖';
+
+    document.getElementById('out-bmr').textContent = Math.round(bmr);
+    document.getElementById('out-tdee').textContent = Math.round(tdee);
+    document.getElementById('out-target').textContent = Math.round(targetKcal);
+    document.getElementById('out-p').textContent = p + ' g';
+    document.getElementById('out-c').textContent = c + ' g';
+    document.getElementById('out-f').textContent = f + ' g';
+    document.getElementById('goal-target').textContent = Math.round(targetKcal);
+    document.getElementById('goal-deficit').textContent = (goal === 'bulking' ? '+' : '') + Math.round(targetKcal - tdee);
+    var profileCells = document.querySelectorAll('.goal-profile dd');
+    profileCells[0].textContent = age + ' / ' + (gender === 'male' ? '男' : '女');
+    profileCells[1].textContent = height + ' cm / ' + weight + ' kg';
+    profileCells[2].textContent = activity === 1.2 ? '久坐 ×1.2' : activity === 1.375 ? '轻度 ×1.375' : activity === 1.55 ? '中度 ×1.55' : activity === 1.725 ? '高强度 ×1.725' : '极高 ×1.9';
+    profileCells[3].textContent = bmi + ' ' + bmiLabel;
+    var goalNames = { cutting: '减脂', bulking: '增肌', maintenance: '维持' };
+    document.getElementById('goal-state').textContent = goalNames[goal] + ' · ' + (activity === 1.2 ? '久坐' : activity === 1.375 ? '轻度' : activity === 1.55 ? '中度' : activity === 1.725 ? '高强度' : '极高') + '活动';
+  }
+  form.addEventListener('submit', calc);
+})();
+</script>
+</body>
+</html>
