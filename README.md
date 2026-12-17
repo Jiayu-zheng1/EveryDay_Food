@@ -1,6 +1,6 @@
 # 🍜 每日食光 · EveryDay Food
 
-冰川雾蓝底色的液态果冻玻璃风格中文食谱站：1500 道家常菜和健康食谱，热量、营养、做法都替你算好、整理好了。纯前端 SPA，线上在 [meirishiguang.com](https://meirishiguang.com)。
+现代中性绿视觉风格的中文食谱站：中性浅灰底、白卡片、深绿强调色与清晰的数字层级；1500 道家常菜和健康食谱，热量、营养、做法都替你算好、整理好了。纯前端 SPA，线上在 [meirishiguang.com](https://meirishiguang.com)。
 
 ![React](https://img.shields.io/badge/React-18.3-61DAFB?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
@@ -21,7 +21,7 @@
 ## 功能
 
 - **1500 道食谱**：减脂 / 增肌 / 维持 / 营养四大类各 56–57 道，另有 902 道家常菜、58 道食疗、96 道烘焙、218 道小吃，每道都带食材、做法和营养数据。
-- **首页 Bento 驾驶舱**：今日灵感主推大卡（配三大营养素微指标）、专属热量缺口速览、四大厨房入口矩阵与热门好菜卡片，一屏看清今天该干什么。
+- **首页总览**：左标题与主行动、右侧「今日推荐」卡（热量与三大营养素）、四宫格模块快捷入口；下方是今日三餐搭配与「精选好菜」卡片流。
 - **今日三餐搭配**：人数（1–6 人）与每餐菜数（早 1–3、午 1–4、晚 1–4）可调，按人份换算份量与热量；同一餐里哪道不顺眼就单换哪道，整份搭配能一键打包进餐桌。
 - **饭类约束**：炒饭 / 盖饭 / 焖饭 / 烩饭 / 饭团等米饭主食全天至多出现 1 道，生成、单换、智能搭配三条链路都拦住了。
 - **健康目标**：填年龄、性别、身高、体重、活动量和目标，算 BMI、基础代谢、每日目标热量与三大营养素克数；输入不合法会提示而不是给 NaN，结果存在本地，刷新不丢，并能一键生成智能三餐搭配、按四大分类浏览目标菜谱。
@@ -30,13 +30,13 @@
 - **我的餐桌**：实时汇总热量和营养，一键生成购物清单——「黄瓜 100 克 + 半根」自动合并成 200 克，调料单独归一类；清单按货架分组（肉禽蛋品 / 水产海鲜 / 蔬菜菌菇 …），支持复制纯文本、复制 Markdown、导出 `.md`，逐项打卡进度存在本地。
 - **做法弹窗**：点卡片看食材、分步做法、每份和每 100g 的营养；「专注下厨」模式全屏大字、Screen Wake Lock 防息屏，还能从步骤文字里自动识别时长开计时器。
 - **PWA**：能装到桌面 / 手机，离线也能打开，断网有提示。
-- **视觉**：VisionOS 风的液态果冻玻璃浅色主题——冰川灰蓝底、超透光毛玻璃卡片、水滴胶囊按钮，配鼠标跟随光源、滚动进度条和入场动画。
+- **视觉**：现代中性绿主题——中性浅灰底 `#f4f5f2`、白色卡片配 20px 圆角、1px 细边框与轻阴影，只用深绿 `#1f6b4f` 作为主强调色（营养超出用琥珀色提示）；字体为 Manrope + Noto Sans SC；已去掉渐变文字、毛玻璃、彩色光斑与扫光动效，并适配 `prefers-reduced-motion`。
 
 ## 截图
 
-| 首页 · Bento 驾驶舱 | 菜谱库 · 筛选 |
+| 首页 · 今日推荐与三餐 | 菜谱库 · 筛选 |
 | :---: | :---: |
-| ![首页 · Bento 驾驶舱](docs/screenshots/home-dailyplan.webp) | ![菜谱库 · 筛选](docs/screenshots/recipe-library.webp) |
+| ![首页 · 今日推荐与三餐](docs/screenshots/home-dailyplan.webp) | ![菜谱库 · 筛选](docs/screenshots/recipe-library.webp) |
 
 | 家宴聚餐 · 多规格 | 我的餐桌 · 购物清单 |
 | :---: | :---: |
@@ -44,7 +44,7 @@
 
 ## 技术栈
 
-React 18 + TypeScript（strict）+ Vite 6 + Tailwind CSS v4 + Vitest。食谱数据在构建时从 `src/data/*.ts` 导出成 JSON（约 946KB），运行时 fetch 加载、内存缓存，不打包进 JS bundle。视觉层是 Tailwind v4 `@theme` 主题变量加自定义工具类：`.liquid-card` 毛玻璃卡片、`.jelly-pill` 水滴胶囊。
+React 18 + TypeScript（strict）+ Vite 6 + Tailwind CSS v4 + Vitest。食谱数据在构建时从 `src/data/*.ts` 导出成 JSON（约 1.36MB），运行时 fetch 加载、内存缓存，不打包进 JS bundle。视觉层是 Tailwind v4 `@theme` 主题变量（中性色 + 深绿强调色、Manrope / Noto Sans SC）加工具类：`.glass-card` / `.liquid-card` 白卡片、`.jelly-pill` 浅色胶囊与 `.jelly-btn` 主按钮；改版视觉提案在 `public/redesign-v4/index.html`。
 
 ## 本地跑起来
 
@@ -145,15 +145,16 @@ npx wrangler pages deploy dist --project-name everyday-food
 ```
 ├── .github/workflows/deploy.yml  # CI/CD：push 自动构建部署
 ├── public/                       # 静态资源：manifest / sw / _redirects / _headers / data/meals.json
+├── public/redesign-v4/           # 现代视觉提案与改版截图
 ├── scripts/export-data.mjs       # 数据导出脚本
 ├── src/
 │   ├── api/                      # 数据访问层（fetch / 缓存 / 分类元信息）
-│   ├── components/               # UI 组件（驾驶舱 / 菜谱库 / 健康目标 / 家宴 / 餐桌 / 弹窗）
+│   ├── components/               # UI 组件（首页 / 菜谱库 / 健康目标 / 家宴 / 餐桌 / 弹窗）
 │   ├── data/                     # 1500 道食谱数据（分类 / 菜系 / 家常菜分批 TS 文件）
 │   ├── hooks/                    # 自定义 hooks（数据加载 / 三餐搭配 / 营养计算 / 餐桌持久化）
 │   ├── lib/                      # 纯函数：营养算法 / 购物清单解析 / 做法口味枚举
 │   ├── App.tsx                   # 入口 + hash 路由（#home / #goals / #library / #newyear / #table）
-│   └── index.css                 # Tailwind v4 主题与液态玻璃工具类
+│   └── index.css                 # Tailwind v4 主题与现代中性绿工具类
 └── docs/screenshots/             # README 截图
 ```
 
