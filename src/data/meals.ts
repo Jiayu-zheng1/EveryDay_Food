@@ -13,7 +13,8 @@
  *   - lxj-home-a~c.ts / lxj-extra.ts（lxjHomeA~C / lxjExtra）：收录《老乡鸡菜品溯源报告》整理菜品（家常菜 118 / 小吃 18 / 食疗食补 1 / 营养餐 1，共 138 道）
  *   - cuisine-hui.ts / cuisine-min.ts / cuisine-dongbei.ts（huiMeals / minMeals / dongbeiMeals）：徽菜 / 闽菜 / 东北菜（各 40 道，共 120 道）
  *   - cuisine-dian.ts / cuisine-shan.ts / cuisine-xinjiang.ts / cuisine-xiang2.ts（dianMeals / shanMeals / xinjiangMeals / xiang2Meals）：滇菜 / 陕菜 / 新疆菜 / 湘菜加深（各 40 道，共 160 道）
- * 全库合计 1500 道
+ *   - meishichina-import.json（meishichinaMeals）：美食天下抓取 9,786 道（营养为估算）
+ * 全库合计 11,286 道
  *
  * schema: {
  *   id: string,                    // 唯一标识（全库唯一）
@@ -56,6 +57,7 @@ import { bakeryExtraB } from './bakery-extra-b'
 import { snackExtraA } from './snack-extra-a'
 import { snackExtraB } from './snack-extra-b'
 import { howtocookMeals } from './howtocook-import'
+import { meishichinaMeals } from './meishichina-import'
 import { classicsExtra } from './classics-extra'
 import { originalExtra } from './original-extra'
 import { lxjHomeA } from './lxj-home-a'
@@ -1020,6 +1022,8 @@ export const meals = [
   ...shanMeals,
   ...xinjiangMeals,
   ...xiang2Meals,
+  /* ---------------- 美食天下抓取（src/data/meishichina-import.json，约 9.8k 道） ---------------- */
+  ...meishichinaMeals,
 ] satisfies Meal[]
 
 /** 分类展示元信息：标签 / 图标 / 卡片渐变色 / 分类徽章配色（纯展示配置，不参与业务逻辑） */
