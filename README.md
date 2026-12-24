@@ -1,6 +1,6 @@
 # 🍜 每日食光 · EveryDay Food
 
-现代中性绿视觉风格的中文食谱站：中性浅灰底、白卡片、深绿强调色与清晰的数字层级；1500 道家常菜和健康食谱，热量、营养、做法都替你算好、整理好了。纯前端 SPA，线上在 [meirishiguang.com](https://meirishiguang.com)。
+现代中性绿视觉风格的中文食谱站：中性浅灰底、白卡片、深绿强调色与清晰的数字层级；**11,286 道**家常菜与健康食谱，热量、营养、做法都替你算好、整理好了。纯前端 SPA，线上在 [meirishiguang.com](https://meirishiguang.com)。
 
 ![React](https://img.shields.io/badge/React-18.3-61DAFB?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
@@ -20,7 +20,7 @@
 [![GitHub forks](https://img.shields.io/github/forks/Jiayu-zheng1/EveryDay_Food?style=social&label=Fork)](https://github.com/Jiayu-zheng1/EveryDay_Food)
 ## 功能
 
-- **1500 道食谱**：减脂 / 增肌 / 维持 / 营养四大类各 56–57 道，另有 902 道家常菜、58 道食疗、96 道烘焙、218 道小吃，每道都带食材、做法和营养数据。
+- **11,286 道食谱**：减脂 / 增肌 / 维持 / 营养四大类各 56–58 道，另有 8,727 道家常菜、86 道食疗、978 道烘焙、1,268 道小吃，每道都带食材、做法与营养数据。其中 9,786 道为美食天下抓取补充（营养按食材克数估算，详情页标注来源与「估算」提示）。
 - **首页总览**：左标题与主行动、右侧「今日推荐」卡（热量与三大营养素）、四宫格模块快捷入口；下方是今日三餐搭配与「精选好菜」卡片流。
 - **今日三餐搭配**：人数（1–6 人）与每餐菜数（早 1–3、午 1–4、晚 1–4）可调，按人份换算份量与热量；同一餐里哪道不顺眼就单换哪道，整份搭配能一键打包进餐桌。
 - **饭类约束**：炒饭 / 盖饭 / 焖饭 / 烩饭 / 饭团等米饭主食全天至多出现 1 道，生成、单换、智能搭配三条链路都拦住了。
@@ -97,7 +97,9 @@ npx wrangler pages deploy dist --project-name everyday-food
 
 ## 数据
 
-数据源是 `src/data/*.ts`，构建时由 `scripts/export-data.mjs` 导出成 `public/data/meals.json`（1500 道，约 1.35MB），运行时由 `src/api/meals.ts` fetch 加载并缓存。
+数据源是 `src/data/*.ts`（另有 `meishichina-import.json`），构建时由 `scripts/export-data.mjs` 导出成 `public/data/meals.json`（11,286 道，约 12.3MB / gzip 3.2MB），运行时由 `src/api/meals.ts` fetch 加载并缓存。菜谱库、今日三餐、家宴、餐桌全部使用同一份数据。
+
+其中 9,786 道来自美食天下（meishichina.com）食材页的菜谱详情，由 `scripts/import-meishichina.mjs` 从 `data-crawl/meishichina_recipe_details.jsonl.gz`（抓取原始记录）转换而来：按「整锅克数 ÷ 人均 400g」拆出每份，`kcal = 4P+4C+9F`，标记 `nutritionQuality: 'estimated'`，详情页会显示估算提示与原文链接。
 
 部分小吃与烘焙做法参考 [HowToCook](https://github.com/Anduin2017/HowToCook)（Unlicense，公共领域）后，按本项目字段、份量与营养口径重写；另有 225 道菜谱通过 `npm run import:howtocook` 从 HowToCook 解析导入。新增 50 道公共领域古籍菜与 50 道原创菜，古籍只取菜名与源流，做法为本项目新写。所有导入/新写菜谱均标记 `nutritionQuality: 'estimated'`，页面会显示估算提示。
 
@@ -105,19 +107,19 @@ npx wrangler pages deploy dist --project-name everyday-food
 
 | 分类 | 数量 |
 | --- | --- |
-| 减脂餐 | 57 |
+| 减脂餐 | 58 |
 | 增肌餐 | 56 |
 | 维持餐 | 56 |
 | 营养餐 | 57 |
-| 家常菜 | 902 |
-| 食疗食补 | 58 |
-| 烘焙 | 96 |
-| 小吃 | 218 |
-| **合计** | **1500** |
+| 家常菜 | 8,727 |
+| 食疗食补 | 86 |
+| 烘焙 | 978 |
+| 小吃 | 1,268 |
+| **合计** | **11,286** |
 
 家常菜里 138 道（118 家常 + 18 小吃 + 1 食疗 + 1 营养）整理自《老乡鸡菜品溯源报告》，按家庭份量重写。
 
-### 菜系分布
+### 菜系分布（自有 1,500 道；抓取补充的 9,786 道统一记为「家常」）
 
 | 菜系 | 数量 | | 菜系 | 数量 |
 | --- | --- | --- | --- | --- |
@@ -133,7 +135,7 @@ npx wrangler pages deploy dist --project-name everyday-food
 
 每道菜 13 个核心字段：`id`（唯一）、`name`、`category`（分类）、`cuisine`（菜系）、`emoji`（图标）、`kcal`（每份热量）、`desc`（简介）、`ingredients`（食材）、`steps`（3–6 步做法）、`nutrition`（每份蛋白 / 碳水 / 脂肪）、`per100g`（每 100g 营养）、`servingSize`（份量）、`mealType`（早 / 午 / 晚餐次，数组，一道菜可跨多餐）。
 
-另有可选标签：`methods`（做法，1078 道有值）、`flavors`（口味，全库覆盖），菜谱库的做法 / 口味筛选按它们匹配。
+另有可选标签：`methods`（做法，11,271 道有值）、`flavors`（口味，全库覆盖），菜谱库的做法 / 口味筛选按它们匹配。
 
 分类 key：`fat-loss` / `muscle-gain` / `maintain` / `nutrition` / `home` / `therapy` / `bakery` / `snack`
 菜系 key：`chuan` / `xiang` / `yue` / `e` / `lu` / `suzhe` / `bei` / `hui` / `min` / `dongbei` / `dian` / `shan` / `xinjiang` / `generic`
@@ -147,11 +149,13 @@ npx wrangler pages deploy dist --project-name everyday-food
 ├── public/                       # 静态资源：manifest / sw / _redirects / _headers / data/meals.json
 ├── public/redesign-v4/           # 现代视觉提案与改版截图
 ├── scripts/export-data.mjs       # 数据导出脚本
+├── scripts/import-meishichina.mjs # 美食天下抓取记录 → meishichina-import.json
+├── data-crawl/                   # 美食天下抓取的原始数据与查漏报表（不参与构建）
 ├── src/
 │   ├── api/                      # 数据访问层（fetch / 缓存 / 分类元信息）
 │   ├── components/               # UI 组件（首页 / 菜谱库 / 健康目标 / 家宴 / 餐桌 / 弹窗）
-│   ├── data/                     # 1500 道食谱数据（分类 / 菜系 / 家常菜分批 TS 文件）
-│   ├── hooks/                    # 自定义 hooks（数据加载 / 三餐搭配 / 营养计算 / 餐桌持久化）
+│   ├── data/                     # 食谱数据（自有 1,500 道分批 TS + meishichina-import.json 抓取补充）
+│   ├── hooks/                    # 自定义 hooks（数据加载 / 三餐搭配 / 最近浏览 / 营养计算 / 餐桌持久化）
 │   ├── lib/                      # 纯函数：营养算法 / 购物清单解析 / 做法口味枚举
 │   ├── App.tsx                   # 入口 + hash 路由（#home / #goals / #library / #newyear / #table）
 │   └── index.css                 # Tailwind v4 主题与现代中性绿工具类
@@ -164,11 +168,13 @@ npx wrangler pages deploy dist --project-name everyday-food
 - **`src/data/howtocook-import.json`**：改编自 HowToCook，原文为 Unlicense（公共领域，无署名与 share-alike 义务）。
 - **`src/data/classics-extra.ts` 中的古籍菜名与源流**：来自《随园食单》《调鼎集》等公共领域作品；现代做法为本项目新写。
 
-本项目只使用公共领域/Unlicense 来源的菜谱；不包含 CC BY-SA 等带署名或共享义务的数据。
+- **`src/data/meishichina-import.json`（抓取补充，9,786 道）**：抓取自美食天下（meishichina.com）的菜谱详情页，做法步骤与食材为原作者作品，版权归原作者所有；本项目仅标注来源与原文链接（每条记录的 `source.url`），**不随 MIT 授权**。若用于商业或公开部署，请自行评估授权，或删除该文件并从 `src/data/meals.ts` 移除对应 import。
+
+其余 1,500 道（自有整理）只使用公共领域/Unlicense 来源的菜谱；不包含 CC BY-SA 等带署名或共享义务的数据。
 
 ## 🧋 支持与赞助作者
 
-独立开发与长期数据整理不易。为了让大家能吃得健康、做饭省心，本项目收录并整理了 **1500 道食谱**，逐一核算热量与三大营养素，手写购物清单智能合并与防息屏烹饪模式，并持续保持纯净无广告的开源体验。
+独立开发与长期数据整理不易。为了让大家能吃得健康、做饭省心，本项目收录并整理了 **11,286 道食谱**，逐一核算热量与三大营养素，手写购物清单智能合并与防息屏烹饪模式，并持续保持纯净无广告的开源体验。
 
 如果你觉得「每日食光」对你的日常生活有所帮助，或者为你解决了一点点“今天吃什么”的日常烦恼，欢迎请作者喝杯奶茶 🧋 或加个鸡腿 🍗，非常感谢你的认可与温暖支持！每一份心意都是项目持续维护和优化迭代的最大动力 ❤️
 

@@ -106,6 +106,17 @@ describe('familyTable 持久化逻辑', () => {
   })
 })
 
+describe('saveTableState 空列表', () => {
+  it('保存空列表等价于清空（不留下空 key，便于「清除本地数据」彻底生效）', () => {
+    const storage = createMockStorage()
+    saveTableState([createTestMeal({ id: 'm1' })], storage)
+    expect(storage.length).toBe(1)
+    saveTableState([], storage)
+    expect(storage.length).toBe(0)
+    expect(loadTableState(storage)).toEqual([])
+  })
+})
+
 describe('calculateTableTotals 汇总计算', () => {
   it('正确累计多个菜品的卡路里与三大营养素', () => {
     const meals = [

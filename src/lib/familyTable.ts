@@ -49,6 +49,11 @@ export function saveTableState(
   storage: Storage | undefined = typeof window !== 'undefined' ? window.localStorage : undefined
 ): void {
   if (!storage) return
+  // 空餐桌不落盘：避免「清除本地数据」后又被空列表写回一个 key
+  if (items.length === 0) {
+    clearTableState(storage)
+    return
+  }
   try {
     const payload: PersistedTablePayload = {
       version: TABLE_STORAGE_VERSION,

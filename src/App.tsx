@@ -18,11 +18,20 @@ import ScrollProgress from './components/ScrollProgress'
 import BackToTop from './components/BackToTop'
 import TableBar from './components/TableBar'
 import NewYearDinner from './components/NewYearDinner'
-import TableModule from './components/TableModule'
+import TableModule, { CHECKED_STORAGE_KEY } from './components/TableModule'
+import DataResetModal from './components/DataResetModal'
+import RecentMeals from './components/RecentMeals'
+import type { StorageItem } from './components/DataResetModal'
 import useMeals from './hooks/useMeals'
 import useDailyPlanner from './hooks/useDailyPlanner'
 import useNutrition from './hooks/useNutrition'
 import useFamilyTable from './hooks/useFamilyTable'
+import useRecentMeals from './hooks/useRecentMeals'
+import { NUTRITION_STORAGE_KEY } from './hooks/useNutrition'
+import { clearAppStorage, hasStoredValue } from './lib/appStorage'
+import { PLAN_STORAGE_KEY } from './lib/planCache'
+import { RECENT_STORAGE_KEY } from './lib/recentMeals'
+import { TABLE_STORAGE_KEY } from './lib/familyTable'
 import { getCategoryMeta } from './api/meals'
 import type {
   Category,
@@ -69,6 +78,11 @@ export default function App() {
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false) // 菜谱库高级筛选折叠抽屉
   const [selectedMeal, setSelectedMeal] = useState<Meal | null>(null)
   const table = useFamilyTable() // 家庭餐桌：加入 / 移除 / 清空 + 营养汇总
+  // 最近浏览：只存 id，退出浏览器后回来仍在（按菜谱库当前数据源解析，扩展库的菜也能还原）
+  const recent = useRecentMeals(meals)
+  // 清除本地数据弹窗 + 餐桌模块重挂载版本（清空后强制丢弃其内存里的打卡状态）
+  const [showResetData, setShowResetData] = useState(false)
+  const [tableVersion, setTableVersion] = useState(0)
   // 已加入餐桌的菜 id 集合（MealCard 的 added 状态用）
   const tableItemIds = useMemo(() => new Set(table.items.map((m) => m.id)), [table.items])
   // 菜谱库浏览增强：关键词搜索 / 排序 / 分批渲染
@@ -199,6 +213,39 @@ export default function App() {
     return counts
   }, [meals])
 
+  // 统一打开详情入口：打开即记入「最近看过」（弹窗内切换变体同样记录）
+  const openMeal = (meal: Meal) => {
+    setSelectedMeal(meal)
+    recent.record(meal.id)
+  }
+
+  // 本应用写过的 localStorage key：清除弹窗按此逐项列出并清空
+  const storageItems: StorageItem[] = useMemo(() => {
+    const defs = [
+      { label: '今日三餐搭配', key: PLAN_STORAGE_KEY },
+      { label: '最近看过', key: RECENT_STORAGE_KEY },
+      { label: '我的餐桌', key: TABLE_STORAGE_KEY },
+      { label: '购物清单打卡', key: CHECKED_STORAGE_KEY },
+      { label: '健康目标与智能搭配', key: NUTRITION_STORAGE_KEY },
+    ]
+    return defs.map((item) => ({
+      ...item,
+      // 逐项探测是否真有数据：清除后即时变「无」，避免用户以为没清干净
+      present: hasStoredValue(item.key),
+    }))
+    // showResetData 变化时重算：每次打开弹窗都反映最新状态
+  }, [showResetData, table.items, recent.recentMeals, planner.plan])
+
+  // 清除本地数据：先清 localStorage，再把各模块内存状态一并归零（各 reset 内部幂等）
+  const handleClearAll = () => {
+    clearAppStorage(storageItems.map((item) => item.key))
+    table.clear()
+    planner.reset()
+    recent.clear()
+    nutrition.reset()
+    setTableVersion((v) => v + 1)
+  }
+
   // 模块导航：切换视图、写入 URL hash（可分享 / 刷新保持）
   // scrollToId 传入时（如「今日搭配」入口 → #daily 搭配区）：等 React 提交新模块后平滑滚动到目标区，
   // 否则回到页面顶部（'instant' 立即回顶，不触发平滑滚动动画）
@@ -232,6 +279,7 @@ export default function App() {
         tableCount={table.items.length}
         onNavigate={(module) => navigate(module, module === 'home' ? 'daily' : undefined)}
         onOpenSponsor={() => setShowHeaderSponsor(true)}
+        onOpenReset={() => setShowResetData(true)}
       />
 
       <main>
@@ -243,7 +291,7 @@ export default function App() {
               onNavigate={navigate}
               featuredMeal={featuredMeal}
               onAddMeal={table.add}
-              onOpenMeal={setSelectedMeal}
+              onOpenMeal={openMeal}
               isAdded={featuredMeal ? tableItemIds.has(featuredMeal.id) : false}
             />
 
@@ -258,13 +306,25 @@ export default function App() {
               categoryMeta={categoryMeta}
               onGenerate={planner.generate}
               onShuffle={planner.shuffle}
-              onOpen={setSelectedMeal}
+              onReset={planner.reset}
+              stale={planner.stale}
+              onOpen={openMeal}
               onAdd={table.add}
               addedIds={tableItemIds}
               onReplaceDish={planner.replaceDish}
               activeGoal={nutrition.submitted ? nutrition.results.goal : undefined}
               targetKcal={nutrition.submitted ? nutrition.results.targetKcal : undefined}
               onNavigateToGoals={() => navigate('goals')}
+            />
+
+            {/* 最近看过：本机保存的浏览历史，退出浏览器后仍在 */}
+            <RecentMeals
+              meals={recent.recentMeals}
+              categoryMeta={categoryMeta}
+              onOpen={openMeal}
+              onAdd={table.add}
+              addedIds={tableItemIds}
+              onClear={recent.clear}
             />
 
             {/* 首页精选食谱流 */}
@@ -293,7 +353,7 @@ export default function App() {
                       key={meal.id}
                       meal={meal}
                       categoryMeta={categoryMeta}
-                      onOpen={setSelectedMeal}
+                      onOpen={openMeal}
                       onAdd={table.add}
                       added={tableItemIds.has(meal.id)}
                     />
@@ -322,7 +382,7 @@ export default function App() {
             error={nutrition.error}
             onReset={nutrition.reset}
             categoryMeta={categoryMeta}
-            onOpen={setSelectedMeal}
+            onOpen={openMeal}
             onAdd={table.add}
             addItemIds={tableItemIds}
           />
@@ -342,7 +402,6 @@ export default function App() {
                     独立浏览全部做法，支持分类、餐次、菜系、做法与口味组合筛选
                   </p>
                 </div>
-                {/* 过滤后的总道数（实时更新） */}
                 <span className="shrink-0 text-[13px] text-mist">
                   共 <strong className="font-bold text-snow tabular-nums">{visibleMeals.length}</strong> 道
                 </span>
@@ -484,7 +543,7 @@ export default function App() {
                     <MealCard
                       meal={meal}
                       categoryMeta={categoryMeta}
-                      onOpen={setSelectedMeal}
+                      onOpen={openMeal}
                       onAdd={table.add}
                       added={tableItemIds.has(meal.id)}
                     />
@@ -504,13 +563,14 @@ export default function App() {
             meals={meals}
             cuisineFilter={cuisineFilter}
             onAddAll={(dishes) => dishes.forEach(table.add)}
-            onOpen={setSelectedMeal}
+            onOpen={openMeal}
           />
         )}
 
         {/* 我的餐桌模块：完整列表（并行 worker 实现） */}
         {activeModule === 'table' && (
           <TableModule
+            key={tableVersion}
             items={table.items}
             kcalTotal={table.kcalTotal}
             proteinTotal={table.proteinTotal}
@@ -519,7 +579,7 @@ export default function App() {
             onRemove={table.remove}
             onClear={table.clear}
             onNavigate={navigate}
-            onOpen={setSelectedMeal}
+            onOpen={openMeal}
           />
         )}
       </main>
@@ -538,7 +598,7 @@ export default function App() {
         />
       )}
 
-      <Footer />
+      <Footer onOpenReset={() => setShowResetData(true)} />
       <BackToTop />
 
       {/* 详情弹窗：onAdd 支持从弹窗加入餐桌（移动端），variants 显示跨分类同名变体数 */}
@@ -550,9 +610,16 @@ export default function App() {
           onAdd={table.add}
           variants={nameVariantCounts.get(selectedMeal.name) ?? 1}
           allMeals={meals}
-          onSelectMeal={setSelectedMeal}
+          onSelectMeal={openMeal}
         />
       )}
+      {/* 清除本地数据确认弹窗：顶栏 / 页脚入口共用 */}
+      <DataResetModal
+        open={showResetData}
+        items={storageItems}
+        onClose={() => setShowResetData(false)}
+        onConfirm={handleClearAll}
+      />
       {/* 首次进入公告弹窗：同一浏览器会话只弹出一次 */}
       <AnnouncementModal />
       {/* 顶栏唤起的赞助弹窗 */}
