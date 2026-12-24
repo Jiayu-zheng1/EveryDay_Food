@@ -36,12 +36,12 @@ const VIEW_TABS: Array<{ key: 'dishes' | 'shopping'; label: string }> = [
   { key: 'shopping', label: '购物清单' },
 ]
 
-const STORAGE_CHECKED_KEY = 'moments-food-shopping-checked-v1'
+export const CHECKED_STORAGE_KEY = 'moments-food-shopping-checked-v1'
 
 function loadCheckedKeys(): Set<string> {
   if (typeof window === 'undefined') return new Set()
   try {
-    const raw = window.localStorage.getItem(STORAGE_CHECKED_KEY)
+    const raw = window.localStorage.getItem(CHECKED_STORAGE_KEY)
     if (!raw) return new Set()
     const parsed = JSON.parse(raw)
     return Array.isArray(parsed) ? new Set(parsed) : new Set()
@@ -105,7 +105,7 @@ export default function TableModule({
   useEffect(() => {
     try {
       window.localStorage.setItem(
-        STORAGE_CHECKED_KEY,
+        CHECKED_STORAGE_KEY,
         JSON.stringify(Array.from(checkedKeys))
       )
     } catch {
@@ -138,7 +138,7 @@ export default function TableModule({
     onClear?.()
     setCheckedKeys(new Set())
     try {
-      window.localStorage.removeItem(STORAGE_CHECKED_KEY)
+      window.localStorage.removeItem(CHECKED_STORAGE_KEY)
     } catch {
       // 忽略
     }

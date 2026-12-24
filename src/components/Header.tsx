@@ -6,6 +6,8 @@ interface HeaderProps {
   tableCount: number
   onNavigate: (module: ModuleKey) => void
   onOpenSponsor?: () => void
+  /** 打开「清除本地数据」弹窗（不传则不渲染该入口） */
+  onOpenReset?: () => void
 }
 
 /** 模块导航 tab 配置：key 与 App.activeModule 一一对应 */
@@ -36,7 +38,13 @@ interface BeforeInstallPromptEvent extends Event {
  * 顶部导航：白色吸顶细边栏；桌面端导航居中，手机端横向滚动
  * 保留滚动监听（离线提示 / 安装提示 / 赞助入口），模块切换由 App 管理
  */
-export default function Header({ activeModule, tableCount, onNavigate, onOpenSponsor }: HeaderProps) {
+export default function Header({
+  activeModule,
+  tableCount,
+  onNavigate,
+  onOpenSponsor,
+  onOpenReset,
+}: HeaderProps) {
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [isOffline, setIsOffline] = useState(() => (typeof navigator !== 'undefined' ? !navigator.onLine : false))
 
@@ -123,6 +131,17 @@ export default function Header({ activeModule, tableCount, onNavigate, onOpenSpo
                 className="hidden min-h-[36px] items-center rounded-[10px] border border-line bg-surface px-3 text-xs font-semibold text-snow/80 transition-colors hover:border-line-strong hover:bg-surface-2 lg:inline-flex"
               >
                 支持一下
+              </button>
+            )}
+
+            {onOpenReset && (
+              <button
+                type="button"
+                onClick={onOpenReset}
+                title="清除保存在本机的搭配、最近浏览与餐桌数据"
+                className="hidden min-h-[36px] items-center rounded-[10px] border border-line bg-surface px-3 text-xs font-semibold text-snow/80 transition-colors hover:border-tangerine hover:text-tangerine sm:inline-flex"
+              >
+                清除本地数据
               </button>
             )}
 

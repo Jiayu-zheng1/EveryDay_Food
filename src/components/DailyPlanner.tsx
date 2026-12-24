@@ -24,6 +24,10 @@ interface DailyPlannerProps {
   categoryMeta: Record<Category, CategoryMeta>
   onGenerate: () => void
   onShuffle: () => void
+  /** 重置今日搭配：清缓存并回到日期种子的默认搭配 */
+  onReset: () => void
+  /** 当前搭配是否为历史搭配（缓存日期不是今天） */
+  stale?: boolean
   onOpen: (meal: Meal) => void
   onAdd: (meal: Meal) => void
   addedIds: Set<string>
@@ -112,6 +116,8 @@ export default function DailyPlanner({
   categoryMeta,
   onGenerate,
   onShuffle,
+  onReset,
+  stale = false,
   onOpen,
   onAdd,
   addedIds,
@@ -134,6 +140,13 @@ export default function DailyPlanner({
               ? '按人数与每餐菜数自定义搭配，也可随时换一批'
               : '每天换一组均衡搭配，也可随时换一批'}
           </p>
+          {stale && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-soft px-3 py-1 text-xs font-semibold text-tangerine">
+                📅 这是上次看过的一桌菜，点「重置今日」按今天重配
+              </span>
+            </div>
+          )}
           {activeGoal && targetKcal && (
             <div className="mt-3 flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-grape">
@@ -151,14 +164,25 @@ export default function DailyPlanner({
             </div>
           )}
         </div>
-        <button
-          type="button"
-          onClick={onShuffle}
-          disabled={loading}
-          className="inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-xl border border-line bg-surface px-4 text-xs font-bold text-snow/80 transition-colors hover:border-grape hover:bg-accent-soft hover:text-grape disabled:opacity-50"
-        >
-          换一批
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onReset}
+            disabled={loading}
+            title="清掉已保存的搭配，按今天重新生成"
+            className="inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-xl border border-line bg-surface px-4 text-xs font-bold text-mist transition-colors hover:border-tangerine hover:text-tangerine disabled:opacity-50"
+          >
+            重置今日
+          </button>
+          <button
+            type="button"
+            onClick={onShuffle}
+            disabled={loading}
+            className="inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-xl border border-line bg-surface px-4 text-xs font-bold text-snow/80 transition-colors hover:border-grape hover:bg-accent-soft hover:text-grape disabled:opacity-50"
+          >
+            换一批
+          </button>
+        </div>
       </div>
 
       {/* 生成控制区：人数 + 每餐菜数步进器 + 生成按钮 */}

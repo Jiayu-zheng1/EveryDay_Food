@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   calculateBMI,
   calculateDailyTargets,
@@ -55,7 +55,7 @@ const DEFAULT_FORM: NutritionForm = {
 
 // —— localStorage 持久化 ——
 // 同一 key 存整份状态对象（版本字段用于将来迁移/失效旧数据）
-const STORAGE_KEY = 'moments-food-nutrition-v1'
+export const NUTRITION_STORAGE_KEY = 'moments-food-nutrition-v1'
 const STORAGE_VERSION = 1
 
 /** 宽松校验：结构上像一餐（含 slot 与非空 meals 数组）即可，字段类型不强校验 */
@@ -72,7 +72,7 @@ function isPlanSlot(value: unknown): value is PlanSlot {
  */
 function loadPersistedState(): PersistedState | null {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
+    const raw = window.localStorage.getItem(NUTRITION_STORAGE_KEY)
     if (!raw) return null
     const data = JSON.parse(raw) as unknown
     if (!data || typeof data !== 'object') return null
@@ -119,13 +119,20 @@ export default function useNutrition(): UseNutritionResult {
   ) // null = 未生成，DailyPlan 保持随机模式
   const [goalTouched, setGoalTouched] = useState(() => (saved ? saved.goalTouched : false)) // 用户是否手动改过目标
   const [error, setError] = useState<string | null>(null) // 提交校验失败的中文提示
+  // 是否产生了「值得保存」的变化：reset 置 false，用户操作置 true。
+  // 这样「清除本地数据」后 key 不会被默认值立刻写回（否则弹窗里又显示「有数据」）。
+  const dirtyRef = useRef(false)
+  // 重置后暂停写回：否则 reset 后的 state 变化会立刻把 key 写回去，「清除本地数据」等于没清
+  const pausedRef = useRef(true)
+  pausedRef.current = false
 
   // 状态变化即持久化：提交结果（submitted=true）、智能搭配与表单草稿都会保存；
   // 每次写入的都是最新完整状态，重新计算后旧 smartPlan 已在上一步被清空，不会残留
   useEffect(() => {
+    if (!dirtyRef.current) return
     try {
       window.localStorage.setItem(
-        STORAGE_KEY,
+        NUTRITION_STORAGE_KEY,
         JSON.stringify({
           version: STORAGE_VERSION,
           form,
@@ -152,6 +159,7 @@ export default function useNutrition(): UseNutritionResult {
 
   // 更新单个字段；表单变化后旧的智能搭配作废（热量目标已变），同时清除校验错误
   const update = (patch: Partial<NutritionForm>) => {
+    dirtyRef.current = true
     if ('goal' in patch) setGoalTouched(true) // 手动点过目标分段按钮
     setForm((prev) => ({ ...prev, ...patch }))
     setSmartPlan(null)
@@ -174,12 +182,14 @@ export default function useNutrition(): UseNutritionResult {
     }
     setError(null)
     setSubmitted(true)
+    dirtyRef.current = true
   }
 
   // 重置：清除 localStorage 持久化状态（moments-food-nutrition-v1）+ 表单恢复默认值
   const reset = () => {
+    dirtyRef.current = false
     try {
-      window.localStorage.removeItem(STORAGE_KEY)
+      window.localStorage.removeItem(NUTRITION_STORAGE_KEY)
     } catch {
       // localStorage 不可用：仅重置内存状态
     }
@@ -213,6 +223,7 @@ export default function useNutrition(): UseNutritionResult {
     })
     setSmartPlan(plan)
     setSubmitted(true)
+    dirtyRef.current = true
     return plan
   }
 
